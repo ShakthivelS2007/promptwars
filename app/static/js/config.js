@@ -2,8 +2,12 @@ export const MAP_CENTER = [12.9784, 80.2185];
 export const MAP_ZOOM = 15;
 export const POLL_INTERVAL_MS = 1500;
 export const GEOREF_THRESHOLD_M = 10;
-export const TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+export const TILE_URLS = [
+  "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+];
 export const TILE_ATTRIBUTION = "&copy; OpenStreetMap contributors &copy; CARTO";
+export const TILE_URL = TILE_URLS[0];
 
 export const TIER_COLORS = {
   critical: "#dc2626",

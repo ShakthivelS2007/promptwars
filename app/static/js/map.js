@@ -3,7 +3,7 @@ import {
   MAP_ZOOM,
   ROUTE_COLORS,
   TILE_ATTRIBUTION,
-  TILE_URL,
+  TILE_URLS,
   classRadius,
   damageColor,
   tierColor,
@@ -93,16 +93,30 @@ export class MapView {
     this.L = window.L;
     this.onZoneSelect = onZoneSelect;
     this.map = this.L.map(container, { center: MAP_CENTER, zoom: MAP_ZOOM });
-    this.L.tileLayer(TILE_URL, {
-      maxZoom: 19,
-      attribution: TILE_ATTRIBUTION,
-    }).addTo(this.map);
-    this.map.on("tileerror", (event) => {
-      const coord = event.coords
-        ? `z${event.coords.z}/x${event.coords.x}/y${event.coords.y}`
-        : "unknown";
-      console.warn(`Map tile failed to load: ${coord}`);
-    });
+    this.tileLayer = null;
+    const tryTileLayer = (index) => {
+      if (index >= TILE_URLS.length) {
+        console.warn("All map tile sources failed; zones/detections still render.");
+        return;
+      }
+      const layer = this.L.tileLayer(TILE_URLS[index], {
+        maxZoom: 19,
+        attribution: TILE_ATTRIBUTION,
+      });
+      layer.on("tileerror", (event) => {
+        const coord = event.coords
+          ? `z${event.coords.z}/x${event.coords.x}/y${event.coords.y}`
+          : "unknown";
+        console.warn(`Map tile source ${index} failed at ${coord}; trying next.`);
+        if (this.tileLayer === layer) {
+          this.map.removeLayer(layer);
+          tryTileLayer(index + 1);
+        }
+      });
+      layer.addTo(this.map);
+      this.tileLayer = layer;
+    };
+    tryTileLayer(0);
     this.groups = {
       zones: this.L.layerGroup().addTo(this.map),
       routes: this.L.layerGroup().addTo(this.map),
