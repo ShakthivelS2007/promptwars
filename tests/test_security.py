@@ -31,8 +31,10 @@ def _security_headers(response) -> None:
     csp = response.headers["content-security-policy"]
     assert "default-src 'self'" in csp
     assert "https://cdnjs.cloudflare.com" in csp
+    assert "https://tile.openstreetmap.org" in csp
     assert "script-src" in csp
     assert "style-src" in csp
+    assert "img-src" in csp
 
 
 def test_security_headers_on_health_response() -> None:
