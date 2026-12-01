@@ -10,12 +10,16 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.jobs import JobStore
+from app.api.jobs import router as jobs_router
 from app.config import Settings, get_settings
+from app.core import adapters, spatial
 from app.core.detection import OnnxYoloDetector, load_detector_at_startup
 from app.core.logging import configure_logging
 from app.schemas import HealthResponse
 
 LOGGER = logging.getLogger(__name__)
+DEMO_GRAPH_FILENAME = "roads_demo.graphml"
 
 
 def _resolve_settings(app: FastAPI) -> Settings:
@@ -26,17 +30,36 @@ def _resolve_settings(app: FastAPI) -> Settings:
     return get_settings()
 
 
+def _load_road_network_at_startup(settings: Settings) -> adapters.RoadNetwork | None:
+    """Load pre-downloaded OSMnx road graph once at startup if present."""
+    graph_path = settings.data_dir / DEMO_GRAPH_FILENAME
+    if not graph_path.is_file():
+        LOGGER.warning(
+            "Road graph missing at %s; routes will fall back to straight-line", graph_path
+        )
+        return None
+    network = adapters.RoadNetwork.from_graph(spatial.load_road_graph(graph_path))
+    LOGGER.info(
+        "Loaded road network from %s (%d nodes)", graph_path, network.graph.number_of_nodes()
+    )
+    return network
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Initialize logging, directories, and ONNX detector for the app lifecycle."""
+    """Initialize logging, SQLite store, ONNX detector, and road graph for app lifecycle."""
     settings = _resolve_settings(app)
     app.state.settings = settings
     configure_logging(settings.log_level)
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    app.state.job_store = JobStore(settings.sqlite_db_path)
     app.state.detector = load_detector_at_startup(settings)
+    app.state.road_network = _load_road_network_at_startup(settings)
     LOGGER.info("Application started: %s (%s)", settings.app_name, settings.environment)
     yield
     app.state.detector = None
+    app.state.road_network = None
+    app.state.job_store.close()
     LOGGER.info("Application shutting down: %s", settings.app_name)
 
 
@@ -65,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 def _register_routes(app: FastAPI, settings: Settings) -> None:
     """Register API endpoints and static file serving on the FastAPI app."""
+    app.include_router(jobs_router)
 
     @app.get("/api/health", response_model=HealthResponse, tags=["system"])
     def health_check(

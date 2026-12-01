@@ -285,6 +285,7 @@ def _make_assignment(
         distance_km=round(route.distance_km, DISTANCE_DECIMALS),
         eta_minutes=round(eta, ETA_DECIMALS),
         priority_score=zone.priority_score,
+        units=take,
         rationale=_build_rationale(zone, rank, rtype, need, resource, route, eta, take),
     )
 

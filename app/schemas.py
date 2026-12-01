@@ -227,6 +227,7 @@ class Assignment(BaseModel):
     eta_minutes: float = Field(ge=0.0)
     priority_score: float = Field(ge=0.0, le=1.0)
     rationale: str = Field(min_length=1)
+    units: int = Field(default=1, ge=1)
     status: AssignmentStatus = Field(default=AssignmentStatus.PROPOSED)
     is_heuristic: bool = Field(default=True)
 
@@ -259,3 +260,17 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     timestamp_utc: datetime
+
+
+class JobDetailResponse(JobStatus):
+    """Detailed job status with pipeline outputs, exports, and reasoning trace."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    detections: list[Detection] = Field(default_factory=list)
+    zones: list[IncidentZone] = Field(default_factory=list)
+    assignments: list[Assignment] = Field(default_factory=list)
+    traces: list[AgentTrace] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+    blocked_roads: int = Field(default=0, ge=0)
+    artifacts: dict[str, str] = Field(default_factory=dict)
