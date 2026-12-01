@@ -8,6 +8,10 @@ This module wires defensive HTTP controls into the application:
 * :func:`security_headers_middleware` adds defensive response headers to every
   HTTP response (clickjacking, MIME sniffing, referrer, HSTS, CSP).
 
+Leaflet (and its stylesheet) are loaded from cdnjs.cloudflare.com, so the CSP
+explicitly allows that origin for scripts and styles while keeping the default
+posture restrictive.
+
 Route handlers opt into rate limiting with the standard slowapi decorator::
 
     @app.state.limiter.limit(DEFAULT_RATE_LIMIT)
@@ -53,11 +57,20 @@ def install_rate_limiting(app: FastAPI, limiter: Limiter) -> None:
 async def security_headers_middleware(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
-    """Add defensive HTTP security headers to every response."""
+    """Add defensive HTTP security headers to every response.
+
+    Leaflet (and its stylesheet) are loaded from cdnjs.cloudflare.com, so the
+    CSP explicitly allows that origin for scripts and styles while keeping the
+    default posture restrictive.
+    """
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    response.headers["Content-Security-Policy"] = "default-src 'self'"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; "
+        "style-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; "
+        "connect-src 'self'"
+    )
     return response

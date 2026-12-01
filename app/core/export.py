@@ -115,8 +115,6 @@ class H264VideoWriter:
     def close(self) -> None:
         """Flush and finalize the output MP4 container."""
         if self._proc is not None:
-            if self._proc.stdin is not None:
-                self._proc.stdin.close()
             _, stderr_bytes = self._proc.communicate()
             if self._proc.returncode != 0:
                 err_msg = stderr_bytes.decode("utf-8", errors="replace")

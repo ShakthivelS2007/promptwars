@@ -28,7 +28,11 @@ def _security_headers(response) -> None:
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["referrer-policy"] == "no-referrer"
     assert "max-age=31536000" in response.headers["strict-transport-security"]
-    assert response.headers["content-security-policy"] == "default-src 'self'"
+    csp = response.headers["content-security-policy"]
+    assert "default-src 'self'" in csp
+    assert "https://cdnjs.cloudflare.com" in csp
+    assert "script-src" in csp
+    assert "style-src" in csp
 
 
 def test_security_headers_on_health_response() -> None:
