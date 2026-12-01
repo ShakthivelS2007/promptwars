@@ -2,6 +2,7 @@ import {
   MAP_CENTER,
   MAP_ZOOM,
   ROUTE_COLORS,
+  TILE_ATTRIBUTION,
   TILE_URL,
   classRadius,
   damageColor,
@@ -94,8 +95,14 @@ export class MapView {
     this.map = this.L.map(container, { center: MAP_CENTER, zoom: MAP_ZOOM });
     this.L.tileLayer(TILE_URL, {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors",
+      attribution: TILE_ATTRIBUTION,
     }).addTo(this.map);
+    this.map.on("tileerror", (event) => {
+      const coord = event.coords
+        ? `z${event.coords.z}/x${event.coords.x}/y${event.coords.y}`
+        : "unknown";
+      console.warn(`Map tile failed to load: ${coord}`);
+    });
     this.groups = {
       zones: this.L.layerGroup().addTo(this.map),
       routes: this.L.layerGroup().addTo(this.map),

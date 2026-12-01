@@ -71,6 +71,6 @@ async def security_headers_middleware(
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; "
         "style-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data: "
-        "https://tile.openstreetmap.org; connect-src 'self'"
+        "https://*.basemaps.cartocdn.com; connect-src 'self'"
     )
     return response
