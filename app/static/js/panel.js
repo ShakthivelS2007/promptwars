@@ -12,6 +12,14 @@ import {
 
 const TIERS = new Set(["critical", "high", "moderate", "low"]);
 
+const ARTIFACTS = [
+  { key: "annotated_mp4", label: "Annotated video", download: "annotated.mp4" },
+  { key: "detections_csv", label: "Detections CSV", download: "detections.csv" },
+  { key: "detections_geojson", label: "Detections GeoJSON", download: "detections.geojson" },
+  { key: "zones_geojson", label: "Zones GeoJSON", download: "zones.geojson" },
+  { key: "plan_json", label: "Plan JSON", download: "plan.json" },
+];
+
 function emptyMessage(text) {
   return el("p", "empty", text);
 }
@@ -74,68 +82,67 @@ function breakdownChart(breakdown) {
   return wrap;
 }
 
-function zoneDetails(props) {
+function zoneDetails(zone) {
   const box = el("span", "zone-details");
-  box.appendChild(metaLine("Affected classes", classSummary(props.affected_classes)));
-  const centroid = `${numberOrNA(props.centroid_lat, 5)}, ${numberOrNA(props.centroid_lon, 5)}`;
+  box.appendChild(metaLine("Affected classes", classSummary(zone.affected_classes)));
+  const centroid = `${numberOrNA(zone.centroid_lat, 5)}, ${numberOrNA(zone.centroid_lon, 5)}`;
   box.appendChild(metaLine("Centroid (lat, lon)", centroid));
-  const note = props.priority_breakdown && props.priority_breakdown.heuristic_note;
+  const note = zone.priority_breakdown && zone.priority_breakdown.heuristic_note;
   if (note) box.appendChild(el("span", "detail-note", note));
   return box;
 }
 
-function zoneMeta(props) {
+function zoneMeta(zone) {
   const meta = el("span", "zone-meta");
-  meta.appendChild(el("span", null, `${countOrNA(props.detection_count)} detections`));
-  meta.appendChild(el("span", null, `Dominant: ${textOrNA(props.dominant_damage_level)}`));
-  meta.appendChild(el("span", null, `Radius: ${numberOrNA(props.radius_m, 0)} m`));
-  if (props.is_synthetic === true) {
+  meta.appendChild(el("span", null, `${countOrNA(zone.detection_count)} detections`));
+  meta.appendChild(el("span", null, `Dominant: ${textOrNA(zone.dominant_damage_level)}`));
+  meta.appendChild(el("span", null, `Radius: ${numberOrNA(zone.radius_m, 0)} m`));
+  if (zone.is_synthetic === true) {
     meta.appendChild(el("span", "badge badge-warning", "synthetic"));
   }
   return meta;
 }
 
-function zoneCard(feature, index, selected, onSelect) {
-  const props = feature.properties || {};
+function zoneCard(zone, index, selected, onSelect) {
   const card = el("button", `zone-card${selected ? " is-selected" : ""}`);
   card.type = "button";
   card.setAttribute("aria-pressed", String(selected));
-  card.addEventListener("click", () => onSelect(props.zone_id));
+  card.addEventListener("click", () => onSelect(zone.zone_id));
   const head = el("span", "zone-card-head");
   head.appendChild(el("span", "zone-rank", `#${index + 1}`));
-  head.appendChild(el("span", "zone-id mono", textOrNA(props.zone_id)));
-  head.appendChild(tierBadge(props.priority_tier));
-  head.appendChild(el("span", "zone-score", `Score ${numberOrNA(props.priority_score, 2)}`));
+  head.appendChild(el("span", "zone-id mono", textOrNA(zone.zone_id)));
+  head.appendChild(tierBadge(zone.priority_tier));
+  head.appendChild(el("span", "zone-score", `Score ${numberOrNA(zone.priority_score, 2)}`));
   card.appendChild(head);
-  card.appendChild(zoneMeta(props));
-  card.appendChild(breakdownChart(props.priority_breakdown));
-  if (selected) card.appendChild(zoneDetails(props));
+  card.appendChild(zoneMeta(zone));
+  card.appendChild(breakdownChart(zone.priority_breakdown));
+  if (selected) card.appendChild(zoneDetails(zone));
   const item = el("li", "zone-item");
   item.appendChild(card);
   return item;
 }
 
-function scoreOf(feature) {
-  const value = feature.properties?.priority_score;
+function scoreOf(zone) {
+  const value = zone.priority_score;
   return typeof value === "number" && Number.isFinite(value) ? value : -1;
 }
 
 export function renderPriorities(container, zones, selectedId, onSelect, emptyText) {
   clear(container);
-  const features = Array.isArray(zones) ? zones.slice() : [];
-  if (features.length === 0) {
+  const list = Array.isArray(zones) ? zones.slice() : [];
+  if (list.length === 0) {
     container.appendChild(
       emptyMessage(emptyText || "No incident zones were detected for this job."),
     );
     return;
   }
-  features.sort((a, b) => scoreOf(b) - scoreOf(a));
-  const list = el("ol", "zone-list");
-  features.forEach((feature, index) => {
-    const selected = feature.properties?.zone_id === selectedId;
-    list.appendChild(zoneCard(feature, index, selected, onSelect));
+  list.sort((a, b) => scoreOf(b) - scoreOf(a));
+  const ol = el("ol", "zone-list");
+  list.forEach((zone, index) => {
+    const selected = zone.zone_id === selectedId;
+    ol.appendChild(zoneCard(zone, index, selected, onSelect));
   });
-  container.appendChild(list);
+  container.appendChild(ol);
 }
 
 function tableHead() {
@@ -197,12 +204,8 @@ function assignmentTable(assignments, selectedId, onSelect) {
 function unmetSection(unmet) {
   const section = el("section", "sub-section");
   section.appendChild(el("h3", null, "Unmet needs"));
-  if (!Array.isArray(unmet)) {
+  if (!Array.isArray(unmet) || unmet.length === 0) {
     section.appendChild(el("p", "muted", "not available"));
-    return section;
-  }
-  if (unmet.length === 0) {
-    section.appendChild(el("p", "muted", "No unmet needs reported."));
     return section;
   }
   const list = el("ul", "unmet-list");
@@ -219,29 +222,22 @@ function unmetSection(unmet) {
 
 function notesSection(notes) {
   const section = el("section", "sub-section");
-  section.appendChild(el("h3", null, "Planner notes"));
+  section.appendChild(el("h3", null, "Data notes"));
   const list = el("ul", "notes-list");
   for (const note of notes) list.appendChild(el("li", null, textOrNA(note)));
   section.appendChild(list);
   return section;
 }
 
-export function renderPlan(container, plan, selectedId, onSelect) {
+export function renderPlan(container, assignments, selectedId, onSelect) {
   clear(container);
-  if (!plan || typeof plan !== "object") {
-    container.appendChild(emptyMessage("Plan is not available for this job."));
+  const list = Array.isArray(assignments) ? assignments : [];
+  if (list.length === 0) {
+    container.appendChild(emptyMessage("No assignments were produced."));
     return;
   }
-  const assignments = Array.isArray(plan.assignments) ? plan.assignments : [];
-  if (assignments.length === 0) {
-    container.appendChild(emptyMessage("No assignments were produced."));
-  } else {
-    container.appendChild(assignmentTable(assignments, selectedId, onSelect));
-  }
-  container.appendChild(unmetSection(plan.unmet));
-  if (Array.isArray(plan.notes) && plan.notes.length > 0) {
-    container.appendChild(notesSection(plan.notes));
-  }
+  container.appendChild(assignmentTable(list, selectedId, onSelect));
+  container.appendChild(unmetSection(null));
 }
 
 function formatDuration(value) {
@@ -300,36 +296,40 @@ function downloadList(links) {
     if (entry && entry.href) {
       item.appendChild(link(textOrNA(entry.label), entry.href, entry.download));
     } else {
-      item.textContent = `${textOrNA(entry?.label)}: not available`;
+      item.appendChild(el("strong", null, textOrNA(entry.label)));
+      item.appendChild(el("span", "muted", ` — not available`));
     }
     list.appendChild(item);
   }
   return list;
 }
 
-function videoBlock(options) {
+function videoBlock() {
   const section = el("section", "video-block");
   section.appendChild(el("h3", null, "Annotated video"));
-  if (!options.videoAvailable || !options.videoUrl) {
-    section.appendChild(el("p", "muted", "Annotated video: not available"));
-    return section;
-  }
-  const video = el("video", "video-player");
-  video.controls = true;
-  video.preload = "metadata";
-  const source = el("source");
-  source.src = options.videoUrl;
-  source.type = "video/mp4";
-  video.appendChild(source);
-  section.appendChild(video);
+  section.appendChild(el("p", "muted", "Annotated video: not available"));
   return section;
 }
 
 export function renderDownloads(container, options) {
   clear(container);
-  container.appendChild(downloadList(options.links));
-  container.appendChild(videoBlock(options));
-  if (options.note) container.appendChild(el("p", "muted", options.note));
+  const artifacts = options && options.artifacts && typeof options.artifacts === "object" ? options.artifacts : {};
+  const links = ARTIFACTS.map((artifact) => ({
+    label: artifact.label,
+    href: null,
+    download: artifact.download,
+  }));
+  container.appendChild(downloadList(links));
+  container.appendChild(videoBlock());
+  if (options && Array.isArray(options.notes) && options.notes.length > 0) {
+    container.appendChild(notesSection(options.notes));
+  } else if (options && options.notes === undefined) {
+    // no notes field provided
+  }
+  const hasAnyArtifact = Object.keys(artifacts).length > 0;
+  if (hasAnyArtifact) {
+    container.appendChild(el("p", "muted", "Artifact file paths are present in the job response, but no route exposes them for download."));
+  }
 }
 
 export function initTabs(root) {

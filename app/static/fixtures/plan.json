@@ -1,184 +1,163 @@
-{
-  "assignments": [
-    {
-      "assignment_id": "A-Z-01-RES-002",
-      "zone_id": "Z-01",
-      "resource_id": "RES-002",
-      "route": [
-        [12.9825, 80.221],
-        [12.9814, 80.2206],
-        [12.9801, 80.2202],
-        [12.9787, 80.22],
-        [12.9776, 80.2199],
-        [12.9768, 80.2198]
-      ],
-      "distance_km": 1.9,
-      "eta_minutes": 4.2,
-      "priority_score": 0.8275,
-      "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 2 medical unit(s) because people were detected in the zone. Sent 2 units from RES-002, the nearest available medical resource by ETA (4 min, 1.9 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 2,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-01-RES-001",
-      "zone_id": "Z-01",
-      "resource_id": "RES-001",
-      "route": [
-        [12.9792, 80.2165],
-        [12.9788, 80.2174],
-        [12.9782, 80.2183],
-        [12.9775, 80.2191],
-        [12.9768, 80.2198]
-      ],
-      "distance_km": 2.4,
-      "eta_minutes": 5.6,
-      "priority_score": 0.8275,
-      "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 2 rescue unit(s) because people and flooding were detected in the zone. Sent 2 units from RES-001, the nearest available rescue resource by ETA (6 min, 2.4 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 2,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-01-RES-003",
-      "zone_id": "Z-01",
-      "resource_id": "RES-003",
-      "route": [
-        [12.9784, 80.2185],
-        [12.978, 80.2189],
-        [12.9775, 80.2193],
-        [12.9771, 80.2196],
-        [12.9768, 80.2198]
-      ],
-      "distance_km": 1.1,
-      "eta_minutes": 2.8,
-      "priority_score": 0.8275,
-      "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). A communications relay was requested for continuity. Sent 1 UAV relay unit from RES-003, the nearest available node by ETA (3 min, 1.1 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 1,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-01-RES-005",
-      "zone_id": "Z-01",
-      "resource_id": "RES-005",
-      "route": [
-        [12.9845, 80.214],
-        [12.9833, 80.215],
-        [12.982, 80.2164],
-        [12.9806, 80.2178],
-        [12.9792, 80.219],
-        [12.9778, 80.2196],
-        [12.9768, 80.2198]
-      ],
-      "distance_km": 2.7,
-      "eta_minutes": 8.1,
-      "priority_score": 0.8275,
-      "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 30 shelter places because a large person cluster may require temporary shelter. Sent 30 units from RES-005, the nearest available shelter resource by ETA (8 min, 2.7 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 30,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-02-RES-004",
-      "zone_id": "Z-02",
-      "resource_id": "RES-004",
-      "route": [
-        [12.974, 80.215],
-        [12.975, 80.2164],
-        [12.9763, 80.2178],
-        [12.9776, 80.219],
-        [12.9788, 80.2205],
-        [12.9796, 80.2218],
-        [12.9802, 80.2231]
-      ],
-      "distance_km": 3.2,
-      "eta_minutes": 9.4,
-      "priority_score": 0.67,
-      "rationale": "Zone Z-02 is ranked #2 (priority 0.67, high). It needs 2 engineering unit(s) because damaged buildings were detected in the zone. Sent 2 units from RES-004, the nearest available engineering resource by ETA (9 min, 3.2 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 2,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-02-RES-001",
-      "zone_id": "Z-02",
-      "resource_id": "RES-001",
-      "route": [
-        [12.9792, 80.2165],
-        [12.9794, 80.2178],
-        [12.9796, 80.2192],
-        [12.9799, 80.2207],
-        [12.9801, 80.222],
-        [12.9802, 80.2231]
-      ],
-      "distance_km": 1.6,
-      "eta_minutes": 3.8,
-      "priority_score": 0.67,
-      "rationale": "Zone Z-02 is ranked #2 (priority 0.67, high). It needs 2 rescue unit(s) because people and flooding were detected in the zone. Sent 2 units from RES-001, the nearest available rescue resource by ETA (4 min, 1.6 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 2,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-05-RES-006",
-      "zone_id": "Z-05",
-      "resource_id": "RES-006",
-      "route": [
-        [12.9755, 80.2245],
-        [12.9762, 80.2225],
-        [12.9766, 80.2204],
-        [12.9769, 80.2183],
-        [12.977, 80.2161],
-        [12.9771, 80.2138],
-        [12.9771, 80.211],
-        [12.9772, 80.2079]
-      ],
-      "distance_km": 3.9,
-      "eta_minutes": 7.5,
-      "priority_score": 0.6225,
-      "rationale": "Zone Z-05 is ranked #3 (priority 0.62, high). It needs 1 supply unit because the zone is in a high-priority tier. Sent 1 unit from RES-006, the nearest available supply truck by ETA (8 min, 3.9 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 1,
-      "is_heuristic": true
-    },
-    {
-      "assignment_id": "A-Z-03-RES-004",
-      "zone_id": "Z-03",
-      "resource_id": "RES-004",
-      "route": [
-        [12.974, 80.215],
-        [12.9738, 80.2148],
-        [12.9737, 80.2146],
-        [12.9736, 80.2144],
-        [12.9735, 80.2142]
-      ],
-      "distance_km": 0.4,
-      "eta_minutes": 1.8,
-      "priority_score": 0.4125,
-      "rationale": "Zone Z-03 is ranked #4 (priority 0.41, moderate). It needs 1 engineering unit because damaged buildings were detected in the zone. Sent 1 unit from RES-004, the nearest available engineering resource by ETA (2 min, 0.4 km via a local access route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
-      "status": "proposed",
-      "units": 1,
-      "is_heuristic": true
-    }
-  ],
-  "unmet": [
-    {
-      "zone_id": "Z-05",
-      "resource_type": "medical",
-      "units": 2,
-      "reason": "no available units of this type left"
-    },
-    {
-      "zone_id": "Z-03",
-      "resource_type": "supply",
-      "units": 1,
-      "reason": "remaining units are beyond the ETA or route limits"
-    }
-  ],
-  "notes": [
-    "Synthetic Velachery scenario for UI fixture mode. This is not a real incident.",
-    "Priority weights and dispatch thresholds are hand-set defaults, not tuned values.",
-    "Routes are multi-point demo geometry with coordinates listed as [lat, lon]."
-  ]
-}
+[
+  {
+    "assignment_id": "A-Z-01-RES-002",
+    "zone_id": "Z-01",
+    "resource_id": "RES-002",
+    "route": [
+      [12.9825, 80.221],
+      [12.9814, 80.2206],
+      [12.9801, 80.2202],
+      [12.9787, 80.22],
+      [12.9776, 80.2199],
+      [12.9768, 80.2198]
+    ],
+    "distance_km": 1.9,
+    "eta_minutes": 4.2,
+    "priority_score": 0.8275,
+    "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 2 medical unit(s) because people were detected in the zone. Sent 2 units from RES-002, the nearest available medical resource by ETA (4 min, 1.9 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 2,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-01-RES-001",
+    "zone_id": "Z-01",
+    "resource_id": "RES-001",
+    "route": [
+      [12.9792, 80.2165],
+      [12.9788, 80.2174],
+      [12.9782, 80.2183],
+      [12.9775, 80.2191],
+      [12.9768, 80.2198]
+    ],
+    "distance_km": 2.4,
+    "eta_minutes": 5.6,
+    "priority_score": 0.8275,
+    "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 2 rescue unit(s) because people and flooding were detected in the zone. Sent 2 units from RES-001, the nearest available rescue resource by ETA (6 min, 2.4 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 2,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-01-RES-003",
+    "zone_id": "Z-01",
+    "resource_id": "RES-003",
+    "route": [
+      [12.9784, 80.2185],
+      [12.978, 80.2189],
+      [12.9775, 80.2193],
+      [12.9771, 80.2196],
+      [12.9768, 80.2198]
+    ],
+    "distance_km": 1.1,
+    "eta_minutes": 2.8,
+    "priority_score": 0.8275,
+    "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). A communications relay was requested for continuity. Sent 1 UAV relay unit from RES-003, the nearest available node by ETA (3 min, 1.1 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 1,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-01-RES-005",
+    "zone_id": "Z-01",
+    "resource_id": "RES-005",
+    "route": [
+      [12.9845, 80.214],
+      [12.9833, 80.215],
+      [12.982, 80.2164],
+      [12.9806, 80.2178],
+      [12.9792, 80.219],
+      [12.9778, 80.2196],
+      [12.9768, 80.2198]
+    ],
+    "distance_km": 2.7,
+    "eta_minutes": 8.1,
+    "priority_score": 0.8275,
+    "rationale": "Zone Z-01 is ranked #1 (priority 0.83, critical). It needs 30 shelter places because a large person cluster may require temporary shelter. Sent 30 units from RES-005, the nearest available shelter resource by ETA (8 min, 2.7 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 30,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-02-RES-004",
+    "zone_id": "Z-02",
+    "resource_id": "RES-004",
+    "route": [
+      [12.974, 80.215],
+      [12.975, 80.2164],
+      [12.9763, 80.2178],
+      [12.9776, 80.219],
+      [12.9788, 80.2205],
+      [12.9796, 80.2218],
+      [12.9802, 80.2231]
+    ],
+    "distance_km": 3.2,
+    "eta_minutes": 9.4,
+    "priority_score": 0.67,
+    "rationale": "Zone Z-02 is ranked #2 (priority 0.67, high). It needs 2 engineering unit(s) because damaged buildings were detected in the zone. Sent 2 units from RES-004, the nearest available engineering resource by ETA (9 min, 3.2 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 2,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-02-RES-001",
+    "zone_id": "Z-02",
+    "resource_id": "RES-001",
+    "route": [
+      [12.9792, 80.2165],
+      [12.9794, 80.2178],
+      [12.9796, 80.2192],
+      [12.9799, 80.2207],
+      [12.9801, 80.222],
+      [12.9802, 80.2231]
+    ],
+    "distance_km": 1.6,
+    "eta_minutes": 3.8,
+    "priority_score": 0.67,
+    "rationale": "Zone Z-02 is ranked #2 (priority 0.67, high). It needs 2 rescue unit(s) because people and flooding were detected in the zone. Sent 2 units from RES-001, the nearest available rescue resource by ETA (4 min, 1.6 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 2,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-05-RES-006",
+    "zone_id": "Z-05",
+    "resource_id": "RES-006",
+    "route": [
+      [12.9755, 80.2245],
+      [12.9762, 80.2225],
+      [12.9766, 80.2204],
+      [12.9769, 80.2183],
+      [12.977, 80.2161],
+      [12.9771, 80.2138],
+      [12.9771, 80.211],
+      [12.9772, 80.2079]
+    ],
+    "distance_km": 3.9,
+    "eta_minutes": 7.5,
+    "priority_score": 0.6225,
+    "rationale": "Zone Z-05 is ranked #3 (priority 0.62, high). It needs 1 supply unit because the zone is in a high-priority tier. Sent 1 unit from RES-006, the nearest available supply truck by ETA (8 min, 3.9 km via a road-graph route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 1,
+    "status": "proposed",
+    "is_heuristic": true
+  },
+  {
+    "assignment_id": "A-Z-03-RES-004",
+    "zone_id": "Z-03",
+    "resource_id": "RES-004",
+    "route": [
+      [12.974, 80.215],
+      [12.9738, 80.2148],
+      [12.9737, 80.2146],
+      [12.9736, 80.2144],
+      [12.9735, 80.2142]
+    ],
+    "distance_km": 0.4,
+    "eta_minutes": 1.8,
+    "priority_score": 0.4125,
+    "rationale": "Zone Z-03 is ranked #4 (priority 0.41, moderate). It needs 1 engineering unit because damaged buildings were detected in the zone. Sent 1 unit from RES-004, the nearest available engineering resource by ETA (2 min, 0.4 km via a local access route). Greedy heuristic with hand-set thresholds, not an optimal plan.",
+    "units": 1,
+    "status": "proposed",
+    "is_heuristic": true
+  }
+]

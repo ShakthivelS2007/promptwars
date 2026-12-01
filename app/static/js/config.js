@@ -62,15 +62,7 @@ export const PRIORITY_COMPONENTS = [
   },
 ];
 
-export const FIXTURE_FILES = [
-  "status",
-  "zones",
-  "plan",
-  "detections",
-  "trace",
-  "facilities",
-  "georef",
-];
+export const FIXTURE_FILES = ["status", "zones", "plan", "detections", "trace"];
 
 export function tierColor(tier) {
   return TIER_COLORS[String(tier || "").toLowerCase()] || "#94a3b8";

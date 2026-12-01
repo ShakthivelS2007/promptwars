@@ -1,14 +1,10 @@
 import {
-  artifactUrls,
   getJob,
-  loadJobData,
-  probeVideo,
   startDemo,
-  startUpload,
 } from "./js/api.js";
 import { POLL_INTERVAL_MS } from "./js/config.js";
 import { numberOrNA, textOrNA } from "./js/dom.js";
-import { fixtureUrl, loadFixtures } from "./js/fixtures.js";
+import { loadFixtures } from "./js/fixtures.js";
 import { MapView } from "./js/map.js";
 import {
   initTabs,
@@ -70,8 +66,7 @@ const ui = {
 const state = {
   fixture: false,
   jobId: null,
-  status: null,
-  data: emptyData(),
+  detail: null,
   selectedZoneId: null,
   pollTimer: null,
   retryAction: null,
@@ -82,21 +77,6 @@ const state = {
 
 let mapView = null;
 let tabs = null;
-
-function emptyData() {
-  return {
-    zones: null,
-    plan: null,
-    detections: null,
-    trace: null,
-    facilities: null,
-    georef: null,
-  };
-}
-
-function featuresOf(collection) {
-  return collection && Array.isArray(collection.features) ? collection.features : [];
-}
 
 function countLabel(count, singular, plural) {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -135,7 +115,8 @@ function setFixtureModeUi(enabled) {
 
 function findZone(zoneId) {
   if (!zoneId) return null;
-  return featuresOf(state.data.zones).find((f) => f.properties?.zone_id === zoneId) || null;
+  const zones = state.detail && Array.isArray(state.detail.zones) ? state.detail.zones : [];
+  return zones.find((z) => z.zone_id === zoneId) || null;
 }
 
 function updateSelectionUi() {
@@ -145,11 +126,10 @@ function updateSelectionUi() {
     ui.selectionLabel.textContent = "not available";
     return;
   }
-  const props = zone.properties || {};
   const parts = [
-    textOrNA(props.zone_id),
-    `Tier: ${textOrNA(props.priority_tier)}`,
-    `Score ${numberOrNA(props.priority_score, 2)}`,
+    textOrNA(zone.zone_id),
+    `Tier: ${textOrNA(zone.priority_tier)}`,
+    `Score ${numberOrNA(zone.priority_score, 2)}`,
   ];
   ui.selectionLabel.textContent = parts.join(" · ");
   ui.selectionBar.hidden = false;
@@ -161,7 +141,8 @@ function updateMapSummary(stats) {
     ui.mapEmpty.hidden = true;
     return;
   }
-  const loaded = state.data.zones !== null;
+  const detail = state.detail;
+  const loaded = detail !== null && detail.zones !== null;
   if (!loaded) {
     ui.mapSummary.textContent = "Map ready. Run a demo or load fixture mode.";
     ui.mapEmpty.hidden = true;
@@ -176,29 +157,28 @@ function updateMapSummary(stats) {
     countLabel(stats.routes, "route", "routes"),
     mappedText,
   ];
-  if (stats.facilities > 0) parts.push(countLabel(stats.facilities, "facility", "facilities"));
   ui.mapSummary.textContent = parts.join(" · ");
   ui.mapEmpty.hidden = !(stats.zones === 0);
 }
 
 function updateSummaries(stats) {
-  const zones = featuresOf(state.data.zones);
-  const plan = state.data.plan || {};
-  const assignments = Array.isArray(plan.assignments) ? plan.assignments : [];
-  const unmet = Array.isArray(plan.unmet) ? plan.unmet : [];
-  const trace = Array.isArray(state.data.trace) ? state.data.trace : [];
-  if (state.data.zones !== null && zones.length === 0) {
+  const detail = state.detail;
+  const zones = detail && Array.isArray(detail.zones) ? detail.zones : [];
+  const assignments = detail && Array.isArray(detail.assignments) ? detail.assignments : [];
+  const traces = detail && Array.isArray(detail.traces) ? detail.traces : [];
+  const loaded = detail !== null && detail.zones !== null;
+  if (loaded && zones.length === 0) {
     ui.prioritySummary.textContent = "No incident zones were detected for this job.";
   } else if (zones.length > 0) {
     ui.prioritySummary.textContent = `${countLabel(zones.length, "zone", "zones")} ranked by priority score.`;
   } else {
     ui.prioritySummary.textContent = "No zones loaded yet.";
   }
-  ui.planSummary.textContent = state.data.plan
-    ? `${countLabel(assignments.length, "assignment", "assignments")} · ${countLabel(unmet.length, "unmet need", "unmet needs")}.`
+  ui.planSummary.textContent = detail && detail.assignments !== undefined
+    ? `${countLabel(assignments.length, "assignment", "assignments")} produced.`
     : "No plan loaded yet.";
-  ui.traceSummary.textContent = Array.isArray(state.data.trace)
-    ? `${countLabel(trace.length, "agent step", "agent steps")}, ordered by step index.`
+  ui.traceSummary.textContent = Array.isArray(detail && detail.traces)
+    ? `${countLabel(traces.length, "agent step", "agent steps")}, ordered by step index.`
     : "No trace loaded yet.";
   if (state.fixture) {
     ui.downloadsSummary.textContent = "Fixture files are listed below; no annotated video is bundled.";
@@ -211,9 +191,10 @@ function updateSummaries(stats) {
 }
 
 function renderPriorityAndPlan() {
-  const zones = featuresOf(state.data.zones);
+  const detail = state.detail;
+  const zones = detail && Array.isArray(detail.zones) ? detail.zones : [];
   const emptyText =
-    state.data.zones !== null
+    detail !== null && detail.zones !== null
       ? "No incident zones were detected for this job."
       : "No incident zones loaded yet. Run a demo or enable fixture mode.";
   renderPriorities(
@@ -223,22 +204,29 @@ function renderPriorityAndPlan() {
     (zoneId) => selectZone(zoneId, false),
     emptyText,
   );
-  renderPlan(ui.planContent, state.data.plan, state.selectedZoneId, (zoneId) =>
-    selectZone(zoneId, true),
+  renderPlan(
+    ui.planContent,
+    detail && Array.isArray(detail.assignments) ? detail.assignments : [],
+    state.selectedZoneId,
+    (zoneId) => selectZone(zoneId, true),
   );
 }
 
 function renderPanels() {
+  const detail = state.detail;
   renderPriorityAndPlan();
-  renderTrace(ui.traceContent, state.data.trace);
-  renderDownloads(ui.downloadsContent, buildDownloadOptions());
+  renderTrace(ui.traceContent, detail && Array.isArray(detail.traces) ? detail.traces : []);
+  renderDownloads(ui.downloadsContent, {
+    artifacts: detail && detail.artifacts,
+    notes: detail && Array.isArray(detail.notes) ? detail.notes : [],
+  });
 }
 
 function renderAll() {
-  const data = { ...state.data, status: state.status };
-  updateStatus(statusRefs, state.status);
-  updateBadges(statusRefs, data);
-  const stats = mapView ? mapView.render(state.data) : null;
+  const detail = state.detail;
+  updateStatus(statusRefs, detail);
+  updateBadges(statusRefs, detail);
+  const stats = mapView ? mapView.render(detail || {}) : null;
   renderPanels();
   updateSelectionUi();
   updateSummaries(stats);
@@ -267,27 +255,28 @@ function resetBlobUrls() {
   }
 }
 
-function assignData(data) {
-  state.data = {
-    zones: data.zones || null,
-    plan: data.plan || null,
-    detections: data.detections || null,
-    trace: data.trace || null,
-    facilities: data.facilities || null,
-    georef: data.georef || null,
-  };
-}
-
-function beginJob(jobId) {
+function beginJob(jobId, jobStatus) {
   state.jobId = jobId;
-  state.status = {
-    job_id: jobId,
-    status: "pending",
-    progress_pct: 0,
-    current_stage: "Job submitted",
-    is_synthetic: false,
+  state.detail = {
+    job_id: jobStatus.job_id,
+    status: jobStatus.status,
+    progress_pct: jobStatus.progress_pct,
+    current_stage: jobStatus.current_stage,
+    created_at_utc: jobStatus.created_at_utc,
+    updated_at_utc: jobStatus.updated_at_utc,
+    error_message: jobStatus.error_message,
+    detection_count: jobStatus.detection_count,
+    zone_count: jobStatus.zone_count,
+    assignment_count: jobStatus.assignment_count,
+    is_synthetic: jobStatus.is_synthetic,
+    zones: [],
+    detections: [],
+    assignments: [],
+    traces: [],
+    notes: [],
+    artifacts: {},
+    blocked_roads: 0,
   };
-  state.data = emptyData();
   state.selectedZoneId = null;
   state.videoUrl = null;
   state.videoAvailable = false;
@@ -298,18 +287,11 @@ function beginJob(jobId) {
   pollStatus(jobId);
 }
 
-async function loadResults(jobId) {
+async function loadResultsFromDetail(jobId) {
   try {
-    const urls = artifactUrls(jobId);
-    const [data, videoAvailable] = await Promise.all([
-      loadJobData(jobId),
-      probeVideo(urls.download.annotatedVideo),
-    ]);
+    const detail = await getJob(jobId);
     if (state.jobId !== jobId) return;
-    assignData(data);
-    state.videoAvailable = Boolean(videoAvailable);
-    state.videoUrl = videoAvailable ? urls.download.annotatedVideo : null;
-    state.selectedZoneId = null;
+    state.detail = detail;
     setBusy(false);
     renderAll();
     hideError();
@@ -318,7 +300,7 @@ async function loadResults(jobId) {
     setBusy(false);
     showError(`Results could not be loaded: ${error.message}`, () => {
       setBusy(true);
-      loadResults(jobId);
+      loadResultsFromDetail(jobId);
     });
   }
 }
@@ -326,18 +308,25 @@ async function loadResults(jobId) {
 async function pollStatus(jobId) {
   clearPollTimer();
   try {
-    const status = await getJob(jobId);
+    const detail = await getJob(jobId);
     if (state.jobId !== jobId) return;
-    state.status = status;
-    updateStatus(statusRefs, status);
-    updateBadges(statusRefs, { ...state.data, status });
-    if (status.status === "completed") {
-      await loadResults(jobId);
+    state.detail = detail;
+    updateStatus(statusRefs, detail);
+    updateBadges(statusRefs, detail);
+    const stats = mapView ? mapView.render(detail) : null;
+    renderPanels();
+    updateSelectionUi();
+    updateSummaries(stats);
+    if (detail.status === "completed") {
+      clearPollTimer();
+      setBusy(false);
+      hideError();
       return;
     }
-    if (status.status === "failed") {
+    if (detail.status === "failed") {
+      clearPollTimer();
       setBusy(false);
-      const message = status.error_message || "The job failed without an error message.";
+      const message = detail.error_message || "The job failed without an error message.";
       showError(message, () => pollStatus(jobId));
       return;
     }
@@ -357,163 +346,24 @@ async function startDemoFlow() {
   hideError();
   setBusy(true);
   try {
-    const response = await startDemo();
-    const jobId = response && response.job_id;
+    const jobStatus = await startDemo();
+    const jobId = jobStatus && jobStatus.job_id;
     if (!jobId) throw new Error("The demo endpoint did not return a job_id.");
-    beginJob(jobId);
+    beginJob(jobId, jobStatus);
   } catch (error) {
     setBusy(false);
     showError(`Could not start the demo: ${error.message}`, startDemoFlow);
   }
 }
 
-async function submitUpload(video, telemetry) {
-  if (state.fixture) return;
-  hideError();
-  setBusy(true);
-  try {
-    const response = await startUpload(video, telemetry);
-    const jobId = response && response.job_id;
-    if (!jobId) throw new Error("The upload endpoint did not return a job_id.");
-    beginJob(jobId);
-  } catch (error) {
-    setBusy(false);
-    showError(`Upload failed: ${error.message}`, () => submitUpload(video, telemetry));
-  }
-}
-
 function handleUpload(event) {
   event.preventDefault();
   if (state.fixture) return;
-  const video = ui.videoInput.files?.[0];
-  if (!video) {
-    showError("Choose a video file before uploading.", null);
-    ui.videoInput.focus();
-    return;
-  }
-  const telemetry = ui.telemetryInput.files?.[0] || null;
-  submitUpload(video, telemetry);
-}
-
-function csvEscape(value) {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
-function buildDetectionsCsv(collection) {
-  const features = featuresOf(collection);
-  if (features.length === 0) return null;
-  const header = [
-    "object_class",
-    "track_id",
-    "confidence",
-    "damage_level",
-    "frame_index",
-    "timestamp_utc",
-    "lat",
-    "lon",
-  ];
-  const rows = features.map((feature) => {
-    const props = feature.properties || {};
-    const coords = feature.geometry?.coordinates || [];
-    return [
-      props.object_class,
-      props.track_id,
-      props.confidence,
-      props.damage_level,
-      props.frame_index,
-      props.timestamp_utc,
-      coords[1],
-      coords[0],
-    ]
-      .map(csvEscape)
-      .join(",");
-  });
-  return [header.join(","), ...rows].join("\n");
-}
-
-function createDetectionsCsvUrl() {
-  if (state.fixtureCsvUrl) return state.fixtureCsvUrl;
-  const csv = buildDetectionsCsv(state.data.detections);
-  if (!csv) return null;
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  state.fixtureCsvUrl = URL.createObjectURL(blob);
-  return state.fixtureCsvUrl;
-}
-
-function fixtureDownloadOptions() {
-  return {
-    links: [
-      { label: "Detections CSV", href: createDetectionsCsvUrl(), download: "detections.csv" },
-      {
-        label: "Detections GeoJSON",
-        href: fixtureUrl("detections"),
-        download: "detections.geojson",
-      },
-      { label: "Zones GeoJSON", href: fixtureUrl("zones"), download: "zones.geojson" },
-      { label: "Plan JSON", href: fixtureUrl("plan"), download: "plan.json" },
-      { label: "Annotated video", href: null },
-    ],
-    videoUrl: null,
-    videoAvailable: false,
-    note: "Fixture downloads use the static demo files; no annotated video is bundled.",
-  };
-}
-
-function jobDownloadOptions() {
-  if (!state.jobId) {
-    return {
-      links: [
-        { label: "Detections CSV", href: null },
-        { label: "Detections GeoJSON", href: null },
-        { label: "Zones GeoJSON", href: null },
-        { label: "Plan JSON", href: null },
-        { label: "Annotated video", href: null },
-      ],
-      videoUrl: null,
-      videoAvailable: false,
-      note: "Run a demo or upload imagery to enable downloads.",
-    };
-  }
-  const urls = artifactUrls(state.jobId);
-  return {
-    links: [
-      {
-        label: "Detections CSV",
-        href: urls.download.detectionsCsv,
-        download: "detections.csv",
-      },
-      {
-        label: "Detections GeoJSON",
-        href: urls.download.detectionsGeoJson,
-        download: "detections.geojson",
-      },
-      { label: "Zones GeoJSON", href: urls.download.zonesGeoJson, download: "zones.geojson" },
-      { label: "Plan JSON", href: urls.download.planJson, download: "plan.json" },
-      {
-        label: "Annotated video",
-        href: state.videoAvailable ? urls.download.annotatedVideo : null,
-        download: "annotated.mp4",
-      },
-    ],
-    videoUrl: state.videoUrl,
-    videoAvailable: state.videoAvailable,
-    note: state.videoAvailable ? null : "Annotated video is not available for this job.",
-  };
-}
-
-function buildDownloadOptions() {
-  return state.fixture ? fixtureDownloadOptions() : jobDownloadOptions();
-}
-
-function applyFixtureData(data) {
-  state.jobId = data.status?.job_id || null;
-  state.status = data.status || null;
-  assignData(data);
-  state.selectedZoneId = null;
-  state.videoUrl = null;
-  state.videoAvailable = false;
-  resetBlobUrls();
+  showError(
+    "File upload isn't exposed by this backend version: POST /api/jobs accepts a JSON JobRequest " +
+      "with a server-side source_uri, not multipart client files. Use 'Run demo' to process the bundled clip.",
+    null,
+  );
 }
 
 async function loadFixtureMode() {
@@ -521,8 +371,34 @@ async function loadFixtureMode() {
   setBusy(true);
   hideError();
   try {
-    const data = await loadFixtures();
-    applyFixtureData(data);
+    const loaded = await loadFixtures();
+    const status = loaded.status || {};
+    const detail = {
+      job_id: status.job_id,
+      status: status.status,
+      progress_pct: status.progress_pct,
+      current_stage: status.current_stage,
+      created_at_utc: status.created_at_utc,
+      updated_at_utc: status.updated_at_utc,
+      error_message: status.error_message,
+      detection_count: status.detection_count,
+      zone_count: status.zone_count,
+      assignment_count: status.assignment_count,
+      is_synthetic: status.is_synthetic,
+      zones: Array.isArray(loaded.zones) ? loaded.zones : [],
+      detections: Array.isArray(loaded.detections) ? loaded.detections : [],
+      assignments: Array.isArray(loaded.plan) ? loaded.plan : [],
+      traces: Array.isArray(loaded.trace) ? loaded.trace : [],
+      notes: Array.isArray(status.notes) ? status.notes : [],
+      artifacts: status.artifacts && typeof status.artifacts === "object" ? status.artifacts : {},
+      blocked_roads: typeof status.blocked_roads === "number" ? status.blocked_roads : 0,
+    };
+    state.jobId = detail.job_id;
+    state.detail = detail;
+    state.selectedZoneId = null;
+    state.videoUrl = null;
+    state.videoAvailable = false;
+    resetBlobUrls();
     renderAll();
   } catch (error) {
     showError(`Fixture mode could not load: ${error.message}`, loadFixtureMode);
@@ -553,7 +429,7 @@ function init() {
     showError(error.message, null);
   }
   updateStatus(statusRefs, null);
-  updateBadges(statusRefs, { ...state.data, status: null });
+  updateBadges(statusRefs, null);
   renderPanels();
   updateSelectionUi();
   updateSummaries(mapView ? mapView.getStats() : null);

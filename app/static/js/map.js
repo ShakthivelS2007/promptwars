@@ -5,22 +5,13 @@ import {
   TILE_URL,
   classRadius,
   damageColor,
-  facilityColor,
   tierColor,
 } from "./config.js";
 import { countOrNA, el, metaLine, numberOrNA, textOrNA } from "./dom.js";
 
 const TIERS = new Set(["critical", "high", "moderate", "low"]);
 
-function featuresOf(collection) {
-  return collection && Array.isArray(collection.features) ? collection.features : [];
-}
-
 function isLatLon(point) {
-  return Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]);
-}
-
-function isLonLat(point) {
   return Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]);
 }
 
@@ -29,8 +20,8 @@ function tierSlug(value) {
   return TIERS.has(key) ? key : "unknown";
 }
 
-function zoneStyle(props, selected) {
-  const color = tierColor(props.priority_tier);
+function zoneStyle(zone, selected) {
+  const color = tierColor(zone.priority_tier);
   return {
     color,
     weight: selected ? 5 : 2,
@@ -45,48 +36,41 @@ function routeStyle(hasSelection, matches) {
   return { weight: matches ? 7 : 3, opacity: matches ? 1 : 0.15 };
 }
 
-function classSummary(affectedClasses) {
-  if (!affectedClasses || typeof affectedClasses !== "object") return "not available";
-  const entries = Object.entries(affectedClasses);
+function classSummary(classes) {
+  if (!classes || typeof classes !== "object") return "not available";
+  const entries = Object.entries(classes);
   if (entries.length === 0) return "not available";
   return entries.map(([name, count]) => `${name}: ${count}`).join(", ");
 }
 
-function zonePopup(props) {
+function zonePopup(zone) {
   const box = el("div", "popup");
-  box.appendChild(el("h3", "popup-title", `Zone ${textOrNA(props.zone_id)}`));
+  box.appendChild(el("h3", "popup-title", `Zone ${textOrNA(zone.zone_id)}`));
   const tier = el(
     "span",
-    `badge tier-${tierSlug(props.priority_tier)}`,
-    `Tier: ${textOrNA(props.priority_tier)}`,
+    `badge tier-${tierSlug(zone.priority_tier)}`,
+    `Tier: ${textOrNA(zone.priority_tier)}`,
   );
   box.appendChild(tier);
-  box.appendChild(metaLine("Priority score", numberOrNA(props.priority_score, 2)));
-  box.appendChild(metaLine("Detections", countOrNA(props.detection_count)));
-  box.appendChild(metaLine("Dominant damage", textOrNA(props.dominant_damage_level)));
-  box.appendChild(metaLine("Affected classes", classSummary(props.affected_classes)));
-  const centroid = `${numberOrNA(props.centroid_lat, 5)}, ${numberOrNA(props.centroid_lon, 5)}`;
+  box.appendChild(metaLine("Priority score", numberOrNA(zone.priority_score, 2)));
+  box.appendChild(metaLine("Detections", countOrNA(zone.detection_count)));
+  box.appendChild(metaLine("Dominant damage", textOrNA(zone.dominant_damage_level)));
+  box.appendChild(metaLine("Affected classes", classSummary(zone.affected_classes)));
+  const centroid = `${numberOrNA(zone.centroid_lat, 5)}, ${numberOrNA(zone.centroid_lon, 5)}`;
   box.appendChild(metaLine("Centroid (lat, lon)", centroid));
-  const note = props.priority_breakdown && props.priority_breakdown.heuristic_note;
+  const note = zone.priority_breakdown && zone.priority_breakdown.heuristic_note;
   if (note) box.appendChild(el("p", "popup-note", note));
   return box;
 }
 
-function detectionPopup(props) {
+function detectionPopup(det) {
   const box = el("div", "popup");
-  box.appendChild(el("h3", "popup-title", textOrNA(props.object_class)));
-  box.appendChild(el("span", "badge badge-muted", `Damage: ${textOrNA(props.damage_level)}`));
-  box.appendChild(metaLine("Confidence", numberOrNA(props.confidence, 2)));
-  box.appendChild(metaLine("Track", countOrNA(props.track_id)));
-  box.appendChild(metaLine("Frame", countOrNA(props.frame_index)));
-  box.appendChild(metaLine("Timestamp", textOrNA(props.timestamp_utc)));
-  return box;
-}
-
-function facilityPopup(props) {
-  const box = el("div", "popup");
-  box.appendChild(el("h3", "popup-title", textOrNA(props.name)));
-  box.appendChild(el("span", "badge badge-muted", `Kind: ${textOrNA(props.kind)}`));
+  box.appendChild(el("h3", "popup-title", textOrNA(det.object_class)));
+  box.appendChild(el("span", "badge badge-muted", `Damage: ${textOrNA(det.damage_level)}`));
+  box.appendChild(metaLine("Confidence", numberOrNA(det.confidence, 2)));
+  box.appendChild(metaLine("Track", countOrNA(det.track_id)));
+  box.appendChild(metaLine("Frame", countOrNA(det.frame_index)));
+  box.appendChild(metaLine("Timestamp", textOrNA(det.timestamp_utc)));
   return box;
 }
 
@@ -115,29 +99,26 @@ export class MapView {
     this.groups = {
       zones: this.L.layerGroup().addTo(this.map),
       routes: this.L.layerGroup().addTo(this.map),
-      facilities: this.L.layerGroup().addTo(this.map),
       detections: this.L.layerGroup().addTo(this.map),
     };
     this.zoneLayers = new Map();
     this.routeLayers = [];
     this.selectedId = null;
-    this.stats = { zones: 0, detections: 0, mapped: 0, facilities: 0, routes: 0 };
+    this.stats = { zones: 0, detections: 0, mapped: 0, routes: 0 };
   }
 
   render(data) {
     this.clearGroups();
     this.zoneLayers.clear();
     this.routeLayers.length = 0;
-    const zones = featuresOf(data.zones);
+    const zones = Array.isArray(data.zones) ? data.zones : [];
     this.renderZones(zones);
-    this.renderRoutes(data.plan);
-    this.renderFacilities(data.facilities);
-    const mapped = this.renderDetections(data.detections);
+    this.renderRoutes(Array.isArray(data.assignments) ? data.assignments : []);
+    const mapped = this.renderDetections(Array.isArray(data.detections) ? data.detections : []);
     this.stats = {
       zones: zones.length,
-      detections: featuresOf(data.detections).length,
+      detections: Array.isArray(data.detections) ? data.detections.length : 0,
       mapped,
-      facilities: featuresOf(data.facilities).length,
       routes: this.routeLayers.length,
     };
     this.setSelectedZone(this.selectedId);
@@ -145,41 +126,38 @@ export class MapView {
     return { ...this.stats };
   }
 
-  renderZones(features) {
-    for (const feature of features) {
-      const layer = this.buildZoneLayer(feature);
+  renderZones(zones) {
+    for (const zone of zones) {
+      const layer = this.buildZoneLayer(zone);
       if (!layer) continue;
-      const props = feature.properties || {};
-      layer.bindPopup(zonePopup(props));
-      if (props.zone_id) {
-        this.zoneLayers.set(props.zone_id, { layer, props });
-        layer.on("click", () => this.onZoneSelect(props.zone_id));
+      layer.bindPopup(zonePopup(zone));
+      if (zone.zone_id) {
+        this.zoneLayers.set(zone.zone_id, { layer, props: zone });
+        layer.on("click", () => this.onZoneSelect(zone.zone_id));
       }
       this.groups.zones.addLayer(layer);
     }
   }
 
-  buildZoneLayer(feature) {
-    const geometry = feature.geometry || {};
-    const props = feature.properties || {};
-    const style = zoneStyle(props, false);
-    if (geometry.type === "Polygon") {
-      const ring = (geometry.coordinates?.[0] || []).filter(isLonLat);
-      if (ring.length < 4) return null;
-      return this.L.polygon(ring.map(([lon, lat]) => [lat, lon]), style);
+  buildZoneLayer(zone) {
+    const style = zoneStyle(zone, false);
+    const polygon = Array.isArray(zone.polygon_coords) && zone.polygon_coords.length >= 4
+      ? zone.polygon_coords.filter(isLatLon)
+      : null;
+    if (polygon) {
+      return this.L.polygon(polygon, style);
     }
-    if (geometry.type === "Point") {
-      const [lon, lat] = geometry.coordinates || [];
-      if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
-      const radius = Number.isFinite(props.radius_m) && props.radius_m > 0 ? props.radius_m : null;
+    const lat = zone.centroid_lat;
+    const lon = zone.centroid_lon;
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      const radius = Number.isFinite(zone.radius_m) && zone.radius_m > 0 ? zone.radius_m : null;
       if (radius) return this.L.circle([lat, lon], { ...style, radius });
       return this.L.circleMarker([lat, lon], { ...style, radius: 8 });
     }
     return null;
   }
 
-  renderRoutes(plan) {
-    const assignments = plan && Array.isArray(plan.assignments) ? plan.assignments : [];
+  renderRoutes(assignments) {
     assignments.forEach((assignment, index) => {
       const points = (assignment.route || []).filter(isLatLon);
       if (points.length < 2) return;
@@ -195,39 +173,20 @@ export class MapView {
     });
   }
 
-  renderFacilities(collection) {
-    for (const feature of featuresOf(collection)) {
-      const [lon, lat] = feature.geometry?.coordinates || [];
-      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
-      const props = feature.properties || {};
-      const color = facilityColor(props.kind);
-      const marker = this.L.circleMarker([lat, lon], {
-        radius: 6,
-        color,
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.35,
-        dashArray: "3 3",
-      });
-      marker.bindPopup(facilityPopup(props));
-      this.groups.facilities.addLayer(marker);
-    }
-  }
-
-  renderDetections(collection) {
+  renderDetections(detections) {
     let mapped = 0;
-    for (const feature of featuresOf(collection)) {
-      const [lon, lat] = feature.geometry?.coordinates || [];
-      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
-      const props = feature.properties || {};
+    for (const det of detections) {
+      const lat = det.lat;
+      const lon = det.lon;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       const marker = this.L.circleMarker([lat, lon], {
-        radius: classRadius(props.object_class),
+        radius: classRadius(det.object_class),
         color: "#0b1220",
         weight: 2,
-        fillColor: damageColor(props.damage_level),
+        fillColor: damageColor(det.damage_level),
         fillOpacity: 0.9,
       });
-      marker.bindPopup(detectionPopup(props));
+      marker.bindPopup(detectionPopup(det));
       this.groups.detections.addLayer(marker);
       mapped += 1;
     }

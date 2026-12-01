@@ -1,4 +1,3 @@
-import { GEOREF_THRESHOLD_M } from "./config.js";
 import { clampPercent, countOrNA, setWidthClass, textOrNA } from "./dom.js";
 
 function statusSlug(status) {
@@ -40,36 +39,25 @@ export function updateStatus(refs, status) {
 }
 
 function isSynthetic(data) {
+  if (!data) return false;
   if (data.status && data.status.is_synthetic === true) return true;
-  if (data.georef && data.georef.synthetic === true) return true;
-  const collections = [data.zones, data.detections, data.facilities];
+  const collections = [data.zones, data.detections];
   for (const collection of collections) {
-    const features = collection && Array.isArray(collection.features) ? collection.features : [];
-    if (features.some((feature) => feature.properties?.is_synthetic === true)) return true;
+    const items = Array.isArray(collection) ? collection : [];
+    if (items.some((item) => item && item.is_synthetic === true)) return true;
   }
   return false;
 }
 
-function updateGeoref(node, report) {
+function updateGeoref(node) {
   node.className = "badge badge-muted";
-  node.title = `Badge passes when mean georeference error is at or below ${GEOREF_THRESHOLD_M} m.`;
-  if (!report) {
-    node.textContent = "Georef: not available";
-    return;
-  }
-  const mean = report.mean_error_m;
-  if (typeof mean !== "number" || !Number.isFinite(mean)) {
-    node.textContent = "Georef: not available";
-    return;
-  }
-  const pass = typeof report.pass === "boolean" ? report.pass : mean <= GEOREF_THRESHOLD_M;
-  node.className = `badge ${pass ? "badge-ok" : "badge-danger"}`;
-  node.textContent = `Georef ${pass ? "PASS" : "FAIL"} (mean ${mean.toFixed(1)} m)`;
+  node.title = "The georeference accuracy report is not included in the job response.";
+  node.textContent = "Georef: not available";
 }
 
 export function updateBadges(refs, data) {
   refs.syntheticBadge.hidden = !isSynthetic(data);
-  updateGeoref(refs.georefBadge, data.georef);
+  updateGeoref(refs.georefBadge);
 }
 
 export function setErrorMessage(refs, message, hasRetry) {

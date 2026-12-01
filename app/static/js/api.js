@@ -13,8 +13,9 @@ async function readError(response) {
     if (Array.isArray(body.detail)) {
       return body.detail.map((item) => item.msg || "invalid request").join("; ");
     }
+    if (body.detail && typeof body.detail === "object") return JSON.stringify(body.detail);
   } catch {
-    // The error body was not JSON; fall back to the HTTP status.
+    // Non-JSON error body; fall back to the HTTP status.
   }
   return `Request failed with HTTP ${response.status}`;
 }
@@ -32,69 +33,23 @@ export function startDemo() {
   return requestJson("/api/demo", { method: "POST" });
 }
 
-export function startUpload(videoFile, telemetryFile) {
-  const body = new FormData();
-  body.append("video", videoFile, videoFile.name);
-  if (telemetryFile) body.append("telemetry", telemetryFile, telemetryFile.name);
-  return requestJson("/api/jobs", { method: "POST", body });
+// POST /api/jobs accepts a JSON JobRequest (server-side source_uri) per the real backend;
+// it does not expose multipart client file uploads.
+export function startUpload(jobRequest) {
+  return requestJson("/api/jobs", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(jobRequest),
+  });
 }
 
 export function getJob(jobId) {
   return requestJson(`/api/jobs/${encodeURIComponent(jobId)}`);
 }
 
-export function artifactUrls(jobId) {
-  const base = `/api/jobs/${encodeURIComponent(jobId)}`;
-  return {
-    zones: `${base}/zones`,
-    plan: `${base}/plan`,
-    detections: `${base}/detections`,
-    trace: `${base}/trace`,
-    facilities: `${base}/facilities`,
-    georef: `${base}/georef`,
-    download: {
-      detectionsCsv: `${base}/download/detections.csv`,
-      detectionsGeoJson: `${base}/download/detections.geojson`,
-      zonesGeoJson: `${base}/download/zones.geojson`,
-      planJson: `${base}/download/plan.json`,
-      annotatedVideo: `${base}/download/annotated.mp4`,
-    },
-  };
-}
-
-export async function loadOptionalJson(url) {
-  try {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!response.ok) return null;
-    return await response.json();
-  } catch {
-    return null;
-  }
-}
-
-export async function loadJobData(jobId) {
-  const urls = artifactUrls(jobId);
-  const [zones, plan, detections, trace, facilities, georef] = await Promise.all([
-    requestJson(urls.zones),
-    requestJson(urls.plan),
-    requestJson(urls.detections),
-    requestJson(urls.trace),
-    loadOptionalJson(urls.facilities),
-    loadOptionalJson(urls.georef),
-  ]);
-  return { zones, plan, detections, trace, facilities, georef };
-}
-
-export async function probeVideo(url) {
-  try {
-    let response = await fetch(url, { method: "HEAD" });
-    if (response.status === 405) {
-      response = await fetch(url, { method: "GET", headers: { Range: "bytes=0-0" } });
-    }
-    if (!response.ok) return false;
-    const contentType = response.headers.get("content-type") || "";
-    return contentType.startsWith("video/");
-  } catch {
-    return false;
-  }
+export function jobUrl(jobId) {
+  return `/api/jobs/${encodeURIComponent(jobId)}`;
 }
