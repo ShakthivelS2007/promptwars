@@ -3,87 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ISRO-Aegis | Disaster Assessment & Emergency Response</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1220;
-      --panel: #131c31;
-      --border: #253352;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-    }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-    main {
-      max-width: 680px;
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-    }
-    h1 {
-      margin: 0 0 0.5rem;
-      font-size: 1.5rem;
-      color: var(--accent);
-    }
-    p {
-      margin: 0.5rem 0 1.25rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .status-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 0.9rem;
-      border-radius: 8px;
-      background: rgba(34, 197, 94, 0.1);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      font-size: 0.9rem;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--ok);
-    }
-  </style>
+  <title>ISRO-Aegis | Disaster Assessment &amp; Emergency Response</title>
+  <link rel="icon" href="data:," />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <main>
-    <h1>ISRO-Aegis: Disaster Assessment &amp; Emergency Response</h1>
-    <p>
-      Stage 1 placeholder dashboard. Leaflet situational map, ingestion controls,
-      incident priority breakdown, and agentic dispatch traces will be wired here.
-    </p>
-    <div class="status-box">
-      <span class="dot"></span>
-      <span id="health-status">Checking /api/health...</span>
+  <header class="app-header">
+    <div class="brand">
+      <h1>ISRO-Aegis</h1>
+      <p class="tagline">Agentic AI Disaster Assessment &amp; Emergency Response</p>
+      <div class="badge-row" aria-live="polite">
+        <span id="synthetic-badge" class="badge badge-warning" hidden>Synthetic data</span>
+        <span id="fixture-badge" class="badge badge-muted" hidden>Fixture mode</span>
+        <span id="georef-badge" class="badge badge-muted">Georef: not available</span>
+      </div>
     </div>
+
+    <div class="controls">
+      <button id="run-demo" class="btn btn-primary" type="button">Run demo</button>
+      <form id="upload-form" class="upload-form">
+        <div class="field">
+          <label for="video-input">Video</label>
+          <input id="video-input" name="video" type="file" accept="video/*" required />
+        </div>
+        <div class="field">
+          <label for="telemetry-input">Telemetry CSV <span class="muted">(optional)</span></label>
+          <input id="telemetry-input" name="telemetry" type="file" accept=".csv,text/csv" />
+        </div>
+        <button id="upload-submit" class="btn" type="submit">Upload &amp; assess</button>
+      </form>
+      <p id="fixture-note" class="fixture-note" hidden>
+        Fixture mode is active, so API actions are disabled.
+        <a href="/static/index.html">Exit fixture mode</a>
+      </p>
+    </div>
+  </header>
+
+  <section id="status-card" class="status-card" aria-labelledby="status-heading">
+    <h2 id="status-heading" class="visually-hidden">Job status</h2>
+    <div class="status-row">
+      <div class="status-item">
+        <span class="status-label">Job</span>
+        <span id="job-id" class="status-value">not available</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">State</span>
+        <span id="job-state" class="status-value">idle</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Stage</span>
+        <span id="job-stage" class="status-value">not available</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Detections</span>
+        <span id="detection-count" class="status-value">not available</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Zones</span>
+        <span id="zone-count" class="status-value">not available</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Assignments</span>
+        <span id="assignment-count" class="status-value">not available</span>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div
+        id="job-progress"
+        class="progress"
+        role="progressbar"
+        aria-label="Job progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div id="progress-fill" class="progress-fill w-0"></div>
+      </div>
+      <span id="progress-label" class="progress-label">not available</span>
+    </div>
+    <div id="error-box" class="error-box" role="alert" hidden>
+      <p id="error-message"></p>
+      <button id="retry-button" class="btn" type="button" hidden>Retry</button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="map-section" aria-label="Situational map">
+      <div id="map" class="map" role="region" aria-label="Incident map with zones, detections, facilities and routes"></div>
+
+      <div class="map-overlay map-summary" id="map-summary">Map ready. Run a demo or load fixture mode.</div>
+      <div class="map-overlay map-empty" id="map-empty" hidden>
+        <strong>No incident zones were detected for this job.</strong>
+        <span>Detections, if any, still appear on the map.</span>
+      </div>
+
+      <div class="map-overlay map-legend" aria-label="Map legend">
+        <h2 class="legend-title">Legend</h2>
+        <div class="legend-group">
+          <span class="legend-heading">Priority tier</span>
+          <span class="legend-row"><span class="swatch swatch-critical"></span>Critical</span>
+          <span class="legend-row"><span class="swatch swatch-high"></span>High</span>
+          <span class="legend-row"><span class="swatch swatch-moderate"></span>Moderate</span>
+          <span class="legend-row"><span class="swatch swatch-low"></span>Low</span>
+        </div>
+        <div class="legend-group">
+          <span class="legend-heading">Detection damage</span>
+          <span class="legend-row"><span class="swatch swatch-damage-critical"></span>Critical</span>
+          <span class="legend-row"><span class="swatch swatch-damage-severe"></span>Severe</span>
+          <span class="legend-row"><span class="swatch swatch-damage-moderate"></span>Moderate</span>
+          <span class="legend-row"><span class="swatch swatch-damage-minor"></span>Minor</span>
+          <span class="legend-row"><span class="swatch swatch-damage-none"></span>None</span>
+        </div>
+        <div class="legend-group">
+          <span class="legend-heading">Facilities</span>
+          <span class="legend-row"><span class="swatch swatch-hospital"></span>Hospital</span>
+          <span class="legend-row"><span class="swatch swatch-shelter"></span>Shelter</span>
+          <span class="legend-row"><span class="swatch swatch-fire"></span>Fire station</span>
+        </div>
+        <p class="legend-note">Route lines are coloured per assignment. Click a zone or route for details.</p>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Assessment details">
+      <div class="tabs" role="tablist" aria-label="Assessment views">
+        <button id="tab-priorities" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-priorities" tabindex="0">Priorities</button>
+        <button id="tab-plan" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-plan" tabindex="-1">Plan</button>
+        <button id="tab-trace" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-trace" tabindex="-1">Agent trace</button>
+        <button id="tab-downloads" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-downloads" tabindex="-1">Downloads</button>
+      </div>
+
+      <div id="selection-bar" class="selection-bar" hidden>
+        <span>Selected zone: <strong id="selection-label">not available</strong></span>
+        <button id="clear-selection" class="link-button" type="button">Clear selection</button>
+      </div>
+
+      <section id="panel-priorities" class="tab-panel" role="tabpanel" aria-labelledby="tab-priorities" tabindex="0">
+        <div class="panel-head">
+          <h2>Priorities</h2>
+          <span class="badge badge-warning">Heuristic, hand-set weights</span>
+        </div>
+        <p id="priority-summary" class="muted">No zones loaded yet.</p>
+        <div id="priorities-content"></div>
+      </section>
+
+      <section id="panel-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan" tabindex="0" hidden>
+        <div class="panel-head">
+          <h2>Dispatch plan</h2>
+        </div>
+        <p id="plan-summary" class="muted">No plan loaded yet.</p>
+        <div id="plan-content"></div>
+      </section>
+
+      <section id="panel-trace" class="tab-panel" role="tabpanel" aria-labelledby="tab-trace" tabindex="0" hidden>
+        <div class="panel-head">
+          <h2>Agent trace</h2>
+        </div>
+        <p id="trace-summary" class="muted">No trace loaded yet.</p>
+        <div id="trace-content"></div>
+      </section>
+
+      <section id="panel-downloads" class="tab-panel" role="tabpanel" aria-labelledby="tab-downloads" tabindex="0" hidden>
+        <div class="panel-head">
+          <h2>Downloads</h2>
+        </div>
+        <p id="downloads-summary" class="muted">No job artifacts loaded yet.</p>
+        <div id="downloads-content"></div>
+      </section>
+    </aside>
   </main>
-  <script>
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((data) => {
-        document.getElementById("health-status").textContent =
-          `API Status: ${data.status} (${data.environment} v${data.version})`;
-      })
-      .catch(() => {
-        document.getElementById("health-status").textContent = "API Status: unreachable";
-      });
-  </script>
+
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin="anonymous"
+  ></script>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

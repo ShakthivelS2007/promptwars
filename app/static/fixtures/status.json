@@ -1,0 +1,26 @@
+{
+  "job_id": "fixture-velachery-0001",
+  "status": "completed",
+  "progress_pct": 100,
+  "current_stage": "completed",
+  "created_at_utc": "2026-12-01T05:40:00Z",
+  "updated_at_utc": "2026-12-01T05:42:18Z",
+  "error_message": null,
+  "detection_count": 15,
+  "zone_count": 5,
+  "assignment_count": 8,
+  "is_synthetic": true,
+  "blocked_roads": 2,
+  "notes": [
+    "Synthetic Velachery scenario for UI fixture mode. This is not a real incident.",
+    "Priority weights and dispatch thresholds are hand-set defaults, not tuned values.",
+    "Routes are multi-point demo geometry with coordinates listed as [lat, lon]."
+  ],
+  "artifacts": {
+    "annotated_mp4": "data/outputs/fixture-velachery-0001/annotated.mp4",
+    "detections_csv": "data/outputs/fixture-velachery-0001/detections.csv",
+    "detections_geojson": "data/outputs/fixture-velachery-0001/detections.geojson",
+    "zones_geojson": "data/outputs/fixture-velachery-0001/zones.geojson",
+    "plan_json": "data/outputs/fixture-velachery-0001/plan.json"
+  }
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "trace_id": "fixture-velachery-0001-0",
+    "job_id": "fixture-velachery-0001",
+    "agent_name": "ImageInterpretationAgent",
+    "step_index": 0,
+    "action": "detect_and_track",
+    "input_summary": "Synthetic Velachery video, 240 telemetry rows, frame stride 5",
+    "output_summary": "15 detections across 15 tracks",
+    "rationale": "Object detection and tracking ran on the synthetic clip. The data is marked synthetic because no real UAV or satellite imagery was supplied.",
+    "duration_ms": 1840.2,
+    "timestamp_utc": "2026-12-01T05:40:21Z",
+    "is_heuristic": false
+  },
+  {
+    "trace_id": "fixture-velachery-0001-1",
+    "job_id": "fixture-velachery-0001",
+    "agent_name": "DamageAnalysisAgent",
+    "step_index": 1,
+    "action": "classify_damage",
+    "input_summary": "15 detections with object class and frame metadata",
+    "output_summary": "Per-detection damage levels and 5 zone severity summaries",
+    "rationale": "Damage levels come from the hand-set class-to-severity mapping. Flood and debris detections raise severity but do not replace the detected building damage.",
+    "duration_ms": 430.8,
+    "timestamp_utc": "2026-12-01T05:40:22Z",
+    "is_heuristic": true
+  },
+  {
+    "trace_id": "fixture-velachery-0001-2",
+    "job_id": "fixture-velachery-0001",
+    "agent_name": "SpatialReasoningAgent",
+    "step_index": 2,
+    "action": "cluster_zones",
+    "input_summary": "15 geo-referenced detections, 240 telemetry rows, local facilities",
+    "output_summary": "5 incident zones, 10 nearby facilities, 2 cut-off links",
+    "rationale": "Detections were clustered with DBSCAN over the demo road network. Facility proximity feeds the vulnerability factor; the road-graph access result feeds the accessibility penalty.",
+    "duration_ms": 620.4,
+    "timestamp_utc": "2026-12-01T05:40:23Z",
+    "is_heuristic": true
+  },
+  {
+    "trace_id": "fixture-velachery-0001-3",
+    "job_id": "fixture-velachery-0001",
+    "agent_name": "PrioritisationAgent",
+    "step_index": 3,
+    "action": "score_zones",
+    "input_summary": "5 zones, hand-set severity/density/vulnerability/accessibility weights",
+    "output_summary": "5 ranked zones; top Z-01 at 0.83 (critical)",
+    "rationale": "Zones are ranked by the weighted score. The weights are hand-set defaults, not tuned against outcomes, and a staleness factor is included in the total.",
+    "duration_ms": 95.1,
+    "timestamp_utc": "2026-12-01T05:40:24Z",
+    "is_heuristic": true
+  },
+  {
+    "trace_id": "fixture-velachery-0001-4",
+    "job_id": "fixture-velachery-0001",
+    "agent_name": "ResponsePlannerAgent",
+    "step_index": 4,
+    "action": "plan_dispatch",
+    "input_summary": "5 ranked zones, 6 synthetic resources",
+    "output_summary": "8 assignments and 2 unmet needs",
+    "rationale": "The greedy planner serves zones in priority order and draws the nearest available units of each type. Two demands remain unmet because no suitable units are left or are beyond the route limit.",
+    "duration_ms": 760.9,
+    "timestamp_utc": "2026-12-01T05:40:25Z",
+    "is_heuristic": true
+  }
+]
