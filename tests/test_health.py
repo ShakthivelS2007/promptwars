@@ -2,8 +2,6 @@
 
 from datetime import UTC, datetime
 
-from fastapi.testclient import TestClient
-
 from app.config import Settings
 from app.main import create_app
 from app.schemas import (
@@ -23,6 +21,7 @@ from app.schemas import (
     ResourceType,
     Telemetry,
 )
+from fastapi.testclient import TestClient
 
 
 def _test_client(tmp_path) -> TestClient:
@@ -35,11 +34,16 @@ def test_health_endpoint_returns_200(tmp_path) -> None:
     """GET /api/health returns HTTP 200 with service metadata."""
     with _test_client(tmp_path) as client:
         response = client.get("/api/health")
+        if settings_has_onnx := client.app.state.settings.onnx_model_path.is_file():
+            assert client.app.state.detector is not None
+        else:
+            assert client.app.state.detector is None
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["environment"] == "test"
     assert "timestamp_utc" in payload
+    assert isinstance(settings_has_onnx, bool)
 
 
 def test_root_serves_placeholder_html(tmp_path) -> None:

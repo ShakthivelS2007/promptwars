@@ -145,10 +145,23 @@ class Detection(BaseModel):
     bbox: tuple[float, float, float, float]
     frame_index: int = Field(ge=0)
     timestamp_utc: datetime
-    lat: float = Field(ge=-90.0, le=90.0)
-    lon: float = Field(ge=-180.0, le=180.0)
+    lat: float | None = Field(default=None, ge=-90.0, le=90.0)
+    lon: float | None = Field(default=None, ge=-180.0, le=180.0)
     damage_level: DamageLevel
     is_synthetic: bool = Field(default=False)
+
+
+class ExportResult(BaseModel):
+    """Metadata describing exported video, CSV, and GeoJSON artifacts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    video_path: str = Field(min_length=1)
+    csv_path: str = Field(min_length=1)
+    geojson_path: str = Field(min_length=1)
+    frames_written: int = Field(ge=0)
+    detection_count: int = Field(ge=0)
+    video_codec: str = Field(min_length=1)
 
 
 class PriorityBreakdown(BaseModel):

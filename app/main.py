@@ -1,9 +1,9 @@
 """FastAPI application factory, lifespan management, and core routes."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-import logging
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import Settings, get_settings
+from app.core.detection import OnnxYoloDetector, load_detector_at_startup
 from app.core.logging import configure_logging
 from app.schemas import HealthResponse
 
@@ -27,19 +28,26 @@ def _resolve_settings(app: FastAPI) -> Settings:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Initialize logging and runtime directories for the application lifecycle."""
+    """Initialize logging, directories, and ONNX detector for the app lifecycle."""
     settings = _resolve_settings(app)
     app.state.settings = settings
     configure_logging(settings.log_level)
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    app.state.detector = load_detector_at_startup(settings)
     LOGGER.info("Application started: %s (%s)", settings.app_name, settings.environment)
     yield
+    app.state.detector = None
     LOGGER.info("Application shutting down: %s", settings.app_name)
 
 
 def get_app_settings(request: Request) -> Settings:
     """Dependency providing immutable application settings from app state."""
     return _resolve_settings(request.app)
+
+
+def get_detector(request: Request) -> OnnxYoloDetector | None:
+    """Dependency returning the startup-loaded ONNX detector if available."""
+    return getattr(request.app.state, "detector", None)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
