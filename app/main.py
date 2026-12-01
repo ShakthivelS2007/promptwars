@@ -17,6 +17,12 @@ from app.core import adapters, spatial
 from app.core.detection import OnnxYoloDetector, load_detector_at_startup
 from app.core.logging import configure_logging
 from app.schemas import HealthResponse
+from app.security import (
+    DEFAULT_RATE_LIMIT,
+    create_limiter,
+    install_rate_limiting,
+    security_headers_middleware,
+)
 
 LOGGER = logging.getLogger(__name__)
 DEMO_GRAPH_FILENAME = "roads_demo.graphml"
@@ -82,6 +88,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = resolved_settings
+
+    # Defensive security headers on every response.
+    app.middleware("http")(security_headers_middleware)
+
+    # IP-based rate limiting. Installed before route registration so handlers
+    # can decorate themselves with ``@app.state.limiter.limit(...)``.
+    _limiter = create_limiter()
+    install_rate_limiting(app, _limiter)
+
     _register_routes(app, resolved_settings)
     return app
 
@@ -90,8 +105,16 @@ def _register_routes(app: FastAPI, settings: Settings) -> None:
     """Register API endpoints and static file serving on the FastAPI app."""
     app.include_router(jobs_router)
 
-    @app.get("/api/health", response_model=HealthResponse, tags=["system"])
+    @app.get(
+        "/api/health",
+        response_model=HealthResponse,
+        tags=["system"],
+        summary="Service health check",
+        description="Service health status and runtime metadata for monitoring.",
+    )
+    @app.state.limiter.limit(DEFAULT_RATE_LIMIT)
     def health_check(
+        request: Request,
         active_settings: Settings = Depends(get_app_settings),
     ) -> HealthResponse:
         """Return service health status and runtime metadata."""
@@ -103,8 +126,15 @@ def _register_routes(app: FastAPI, settings: Settings) -> None:
             timestamp_utc=datetime.now(tz=UTC),
         )
 
-    @app.get("/", include_in_schema=False)
+    @app.get(
+        "/",
+        include_in_schema=False,
+        summary="Serve frontend placeholder",
+        description="Serve the static Leaflet placeholder page for the disaster assessment UI.",
+    )
+    @app.state.limiter.limit(DEFAULT_RATE_LIMIT)
     def serve_index(
+        request: Request,
         active_settings: Settings = Depends(get_app_settings),
     ) -> FileResponse:
         """Serve the static Leaflet placeholder page."""

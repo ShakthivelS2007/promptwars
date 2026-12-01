@@ -30,8 +30,12 @@ from app.schemas import (
     Resource,
     Telemetry,
 )
+from app.security import DEFAULT_RATE_LIMIT, create_limiter
 
 LOGGER = logging.getLogger(__name__)
+
+# IP-keyed rate limiter shared with the FastAPI app's rate-limiting middleware.
+_limiter = create_limiter()
 
 router = APIRouter(prefix="/api", tags=["jobs"])
 
@@ -420,8 +424,18 @@ def _save_failed_job(
     store.save(failed)
 
 
-@router.post("/jobs", response_model=JobStatus, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/jobs",
+    response_model=JobStatus,
+    status_code=status.HTTP_202_ACCEPTED,
+    tags=["jobs"],
+    summary="Queue a disaster assessment job",
+    description="Accept a server-side source_uri JobRequest and queue an asynchronous "
+    "disaster assessment job via BackgroundTasks.",
+)
+@_limiter.limit(DEFAULT_RATE_LIMIT)
 def create_job(
+    request: Request,
     payload: JobRequest,
     background_tasks: BackgroundTasks,
     settings: Settings = Depends(_get_settings),
@@ -452,8 +466,17 @@ def create_job(
     return _to_job_status(pending)
 
 
-@router.post("/demo", response_model=JobStatus, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/demo",
+    response_model=JobStatus,
+    status_code=status.HTTP_202_ACCEPTED,
+    tags=["jobs"],
+    summary="Run the bundled demo disaster assessment job",
+    description="Queue a disaster assessment job over the bundled Velachery demo dataset.",
+)
+@_limiter.limit(DEFAULT_RATE_LIMIT)
 def run_demo_job(
+    request: Request,
     background_tasks: BackgroundTasks,
     settings: Settings = Depends(_get_settings),
     detector: OnnxYoloDetector | None = Depends(_get_detector),
@@ -485,7 +508,13 @@ def run_demo_job(
     return _to_job_status(pending)
 
 
-@router.get("/jobs/{job_id}", response_model=JobDetailResponse)
+@router.get(
+    "/jobs/{job_id}",
+    response_model=JobDetailResponse,
+    tags=["jobs"],
+    summary="Get job status and results",
+    description="Fetch job status, detections, zones, assignments, artifacts, and agent traces.",
+)
 def get_job(
     job_id: str,
     store: JobStore = Depends(_get_job_store),

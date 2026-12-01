@@ -12,3 +12,4 @@ shapely==2.2.0
 networkx==3.6.1
 scikit-learn==1.9.1
 pillow==13.0.0
+slowapi==0.1.10
