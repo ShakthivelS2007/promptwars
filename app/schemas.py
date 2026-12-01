@@ -211,6 +211,7 @@ class Resource(BaseModel):
     available_units: int = Field(ge=0)
     speed_kmh: float = Field(gt=0.0)
     status: ResourceStatus = Field(default=ResourceStatus.AVAILABLE)
+    is_synthetic: bool = Field(default=False)
 
 
 class Assignment(BaseModel):

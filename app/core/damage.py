@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 
 import numpy as np
 import shapely
@@ -35,7 +35,7 @@ METHOD_OVERLAP_ONLY = "heuristic_overlap_only"
 METHOD_OVERLAP_CHANGE = "heuristic_overlap_change"
 
 
-class DamageLevel(str, Enum):
+class DamageLevel(StrEnum):
     """Ordered damage classes."""
 
     NONE = "none"
@@ -86,7 +86,9 @@ def mean_abs_change(before: NDArray[np.uint8], after: NDArray[np.uint8]) -> floa
     return float(np.clip(diff.mean() / PIXEL_MAX, 0.0, 1.0))
 
 
-def classify(score: float, thresholds: tuple[float, float, float] = DEFAULT_THRESHOLDS) -> DamageLevel:
+def classify(
+    score: float, thresholds: tuple[float, float, float] = DEFAULT_THRESHOLDS
+) -> DamageLevel:
     """Map a score in [0, 1] to a damage level using ascending lower bounds."""
     minor, major, destroyed = thresholds
     if not 0.0 < minor < major < destroyed < 1.0:
@@ -100,7 +102,9 @@ def classify(score: float, thresholds: tuple[float, float, float] = DEFAULT_THRE
     return DamageLevel.NONE
 
 
-def _overlap_ratios(buildings: Sequence[BuildingInput], hazard: BaseGeometry) -> NDArray[np.float64]:
+def _overlap_ratios(
+    buildings: Sequence[BuildingInput], hazard: BaseGeometry
+) -> NDArray[np.float64]:
     footprints = np.array([b.footprint for b in buildings], dtype=object)
     areas = shapely.area(footprints)
     covered = shapely.area(shapely.intersection(footprints, hazard))
@@ -128,7 +132,13 @@ def assess_buildings(
     ratios = _overlap_ratios(buildings, hazard)
     results = []
     for building, ratio in zip(buildings, ratios, strict=True):
-        score = float(np.clip(_combine(float(ratio), building.change_score, overlap_weight, change_weight), 0.0, 1.0))
+        score = float(
+            np.clip(
+                _combine(float(ratio), building.change_score, overlap_weight, change_weight),
+                0.0,
+                1.0,
+            )
+        )
         method = METHOD_OVERLAP_ONLY if building.change_score is None else METHOD_OVERLAP_CHANGE
         results.append(
             DamageAssessment(

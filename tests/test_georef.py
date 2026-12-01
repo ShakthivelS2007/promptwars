@@ -8,9 +8,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from pyproj import Geod
-
 from app.core import georef
+from pyproj import Geod
 
 LAT0, LON0 = 20.0, 78.0
 ALT = 100.0
@@ -211,7 +210,7 @@ def synthetic_gcp_data(shift_north_m: float) -> dict:
         "pose": {"lat": LAT0, "lon": LON0, "alt_agl_m": ALT, "yaw_deg": 0.0, "pitch_deg": -90.0},
         "points": [
             {"id": f"g{i}", "pixel": p, "true_lat": float(la), "true_lon": float(lo)}
-            for i, (p, la, lo) in enumerate(zip(pixels, lat_t, lon_t))
+            for i, (p, la, lo) in enumerate(zip(pixels, lat_t, lon_t, strict=True))
         ],
     }
 

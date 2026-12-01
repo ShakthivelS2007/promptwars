@@ -1,0 +1,575 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "St. Marks School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.206505,
+          12.986837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sarswathi Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.206773,
+          12.965385
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Akshaya",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.222484,
+          12.978798
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bala Saravana Matriculation School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.210421,
+          12.983159
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Lets do Something - Activity center",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.221575,
+          12.975837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pon Vidhyashram School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.215515,
+          12.966757
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "SAN Academy",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.212388,
+          12.975785
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ortho clinic",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.228659,
+          12.980046
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sukrthi Nursing Home",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.208296,
+          12.971029
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Velachery SABA Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.229892,
+          12.986273
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kaya Skin clinic",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.222351,
+          12.976778
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chennai Primary School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.232047,
+          12.980146
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chennai Higher Secondary School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.218948,
+          12.985216
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sivasakthi Matriculation School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.218515,
+          12.98758
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "St Antony School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.226075,
+          12.976797
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fire service station;Fire Force Service center",
+        "kind": "fire_station",
+        "osm_amenity": "fire_station"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.227634,
+          12.976853
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "ARK Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.229354,
+          12.9857
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chennai Eye Care Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22463,
+          12.978945
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Helios Hospital Pvt Ltd",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.218914,
+          12.985588
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Athipathi Hospital and Research Centre",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2222,
+          12.976271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dr.Agarwals Eye Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.217608,
+          12.983268
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Nandhini Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.224793,
+          12.978471
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Velachery K S Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.211402,
+          12.976391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Xcellent Care Superspeciality Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.218178,
+          12.98339
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Appasamy Krishna Hospital and Medical Research Centre",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.220502,
+          12.975865
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Prashanth Hospitals",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22147,
+          12.978454
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "BrightPath Play School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.214928,
+          12.96562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Guru Nanak School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.220889,
+          12.99067
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "G. K. Shetty Hindu Vidhyalaya School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.207202,
+          12.984781
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "D.A.V Public School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.222605,
+          12.972298
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Shri A. Ganesan Matriculation Higher Secondary School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.220298,
+          12.972653
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "St. Savio Matriculation Higher secondary school",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.226192,
+          12.981744
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Xcellent Care Hospital",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.218409,
+          12.985636
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Athipathy Hospitals",
+        "kind": "hospital",
+        "osm_amenity": "hospital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22219,
+          12.976434
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Government Higher Secondary School, Velachery",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.219857,
+          12.987989
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sunshine Senior Secondary School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.209184,
+          12.973515
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sri Chaitanya Techno School",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.217915,
+          12.977561
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bethel Matriculation hr sec school",
+        "kind": "shelter",
+        "osm_amenity": "school"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.223049,
+          12.975844
+        ]
+      }
+    }
+  ]
+}

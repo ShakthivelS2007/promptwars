@@ -117,6 +117,10 @@ def rank_zones(
 def explain(score: PriorityScore, top_n: int = 3) -> str:
     """One-line, deterministic explanation naming the largest contributors."""
     ranked = sorted(score.factors.items(), key=lambda item: -item[1].contribution)
-    parts = [f"{name} {f.contribution:.1f} pts (raw {f.raw:g})" for name, f in ranked[:top_n] if f.contribution > 0]
+    parts = [
+        f"{name} {f.contribution:.1f} pts (raw {f.raw:g})"
+        for name, f in ranked[:top_n]
+        if f.contribution > 0
+    ]
     drivers = ", ".join(parts) if parts else "no contributing factors"
     return f"Zone {score.zone_id}: {score.score:.1f}/100, driven by {drivers}"

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from app.core import priority
 from app.core.priority import ZoneFeatures
 

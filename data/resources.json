@@ -1,0 +1,74 @@
+[
+  {
+    "resource_id": "RES-001",
+    "name": "Velachery Flood Rescue Team Alpha (Synthetic)",
+    "resource_type": "rescue",
+    "lat": 12.9792,
+    "lon": 80.2165,
+    "capacity": 12,
+    "available_units": 12,
+    "speed_kmh": 38.0,
+    "status": "available",
+    "is_synthetic": true
+  },
+  {
+    "resource_id": "RES-002",
+    "name": "Velachery Mobile Trauma Ambulance 02 (Synthetic)",
+    "resource_type": "medical",
+    "lat": 12.9825,
+    "lon": 80.2210,
+    "capacity": 6,
+    "available_units": 6,
+    "speed_kmh": 45.0,
+    "status": "available",
+    "is_synthetic": true
+  },
+  {
+    "resource_id": "RES-003",
+    "name": "Tethered UAV Comms Relay Node 01 (Synthetic)",
+    "resource_type": "uav_relay",
+    "lat": 12.9784,
+    "lon": 80.2185,
+    "capacity": 2,
+    "available_units": 2,
+    "speed_kmh": 40.0,
+    "status": "available",
+    "is_synthetic": true
+  },
+  {
+    "resource_id": "RES-004",
+    "name": "Road Clearance & Dewatering Crew (Synthetic)",
+    "resource_type": "engineering",
+    "lat": 12.9740,
+    "lon": 80.2150,
+    "capacity": 8,
+    "available_units": 8,
+    "speed_kmh": 32.0,
+    "status": "available",
+    "is_synthetic": true
+  },
+  {
+    "resource_id": "RES-005",
+    "name": "Velachery Relief Shelter Logistics Hub (Synthetic)",
+    "resource_type": "shelter",
+    "lat": 12.9845,
+    "lon": 80.2140,
+    "capacity": 120,
+    "available_units": 120,
+    "speed_kmh": 25.0,
+    "status": "available",
+    "is_synthetic": true
+  },
+  {
+    "resource_id": "RES-006",
+    "name": "Emergency Ration & Water Supply Truck (Synthetic)",
+    "resource_type": "supply",
+    "lat": 12.9755,
+    "lon": 80.2245,
+    "capacity": 40,
+    "available_units": 40,
+    "speed_kmh": 35.0,
+    "status": "available",
+    "is_synthetic": true
+  }
+]

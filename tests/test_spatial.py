@@ -7,12 +7,11 @@ from pathlib import Path
 
 import networkx as nx
 import pytest
-from shapely.geometry import LineString
-
 from app.core import spatial
 from app.core.damage import DamageLevel
 from app.core.geomath import buffer_point_m, haversine_m
 from app.core.spatial import Detection, Facility
+from shapely.geometry import LineString
 
 DEG_100M = 0.0009  # ~100 m of latitude
 
@@ -127,7 +126,9 @@ def test_nearest_facility_overall_and_by_kind():
 def test_facilities_within_radius_and_kinds():
     found = spatial.facilities_within(10.0, 20.0, FACILITIES, 1000.0)
     assert {f.facility_id for f in found} == {"h1", "s1"}
-    only_schools = spatial.facilities_within(10.0, 20.0, FACILITIES, 1000.0, kinds=frozenset({"school"}))
+    only_schools = spatial.facilities_within(
+        10.0, 20.0, FACILITIES, 1000.0, kinds=frozenset({"school"})
+    )
     assert [f.facility_id for f in only_schools] == ["s1"]
     assert spatial.facilities_within(10.0, 20.0, [], 1000.0) == []
 
@@ -138,7 +139,13 @@ def test_facilities_within_radius_and_kinds():
 #   |                          |
 #   A(0,0) --- B(0,.001) --- C(0,.002)         main road along the bottom (A-B-C)
 #
-NODES = {"A": (0.0, 0.0), "B": (0.0, 0.001), "C": (0.0, 0.002), "D": (0.0005, 0.0), "E": (0.0005, 0.002)}
+NODES = {
+    "A": (0.0, 0.0),
+    "B": (0.0, 0.001),
+    "C": (0.0, 0.002),
+    "D": (0.0005, 0.0),
+    "E": (0.0005, 0.002),
+}
 EDGES = [("A", "B"), ("B", "C"), ("A", "D"), ("D", "E"), ("E", "C")]
 
 
@@ -160,7 +167,9 @@ def write_osmnx_style_graphml(graph: nx.Graph, path: Path) -> None:
         out.add_node(node, x=str(data["x"]), y=str(data["y"]))
     for u, v, data in graph.edges(data=True):
         out.add_edge(u, v, length=str(data["length"]), geometry=data["geometry"].wkt)
-        out.add_edge(v, u, length=str(data["length"] + 50.0))  # slower parallel direction, no geometry
+        out.add_edge(
+            v, u, length=str(data["length"] + 50.0)
+        )  # slower parallel direction, no geometry
     nx.write_graphml(out, path)
 
 
@@ -206,7 +215,9 @@ def test_remove_blocked_does_not_mutate_original():
 
 def test_access_unblocked_has_no_detour():
     graph = build_graph()
-    access = spatial.assess_access(graph, graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002)
+    access = spatial.assess_access(
+        graph, graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002
+    )
     assert access.reachable and access.best_base_id == "base"
     assert access.detour_ratio == pytest.approx(1.0) and access.inaccessibility == 0.0
 
@@ -214,7 +225,9 @@ def test_access_unblocked_has_no_detour():
 def test_access_detour_scales_inaccessibility():
     graph = build_graph()
     open_graph = spatial.remove_blocked(graph, {("A", "B")})
-    access = spatial.assess_access(graph, open_graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002)
+    access = spatial.assess_access(
+        graph, open_graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002
+    )
     assert access.route.nodes == ("A", "D", "E", "C")
     assert access.detour_ratio == pytest.approx(1.5, abs=0.02)
     assert access.inaccessibility == pytest.approx(0.5, abs=0.02)
@@ -223,7 +236,9 @@ def test_access_detour_scales_inaccessibility():
 def test_access_cut_off_is_fully_inaccessible():
     graph = build_graph()
     open_graph = spatial.remove_blocked(graph, {("B", "C"), ("E", "C")})
-    access = spatial.assess_access(graph, open_graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002)
+    access = spatial.assess_access(
+        graph, open_graph, spatial.NodeIndex(graph), {"base": (0.0, 0.0)}, 0.0, 0.002
+    )
     assert not access.reachable and access.route is None and access.inaccessibility == 1.0
 
 

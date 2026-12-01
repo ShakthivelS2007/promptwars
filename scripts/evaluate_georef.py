@@ -16,7 +16,7 @@ Input JSON:
     }
 Pose precedence per point: its own "pose", else "telemetry" at its "t", else the top-level "pose".
 Exit code: 0 = PASS, 1 = FAIL, 2 = bad input.
-"""
+"""  # noqa: E501
 
 from __future__ import annotations
 
@@ -117,7 +117,9 @@ def format_report(report: dict[str, Any]) -> str:
     if report["synthetic"]:
         lines.append("WARNING: synthetic data, this is NOT a real accuracy measurement")
     if report["unresolved_ids"]:
-        lines.append(f"WARNING: {len(report['unresolved_ids'])} point(s) could not be georeferenced")
+        lines.append(
+            f"WARNING: {len(report['unresolved_ids'])} point(s) could not be georeferenced"
+        )
     mean = report["mean_error_m"]
     summary = "n/a" if mean is None else f"{mean:.2f} m"
     lines.append(

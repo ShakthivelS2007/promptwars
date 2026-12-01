@@ -142,11 +142,15 @@ def dedupe_tracks(detections: Sequence[Detection]) -> list[Detection]:
     return [_merge_track(g) for g in groups.values()] + singles
 
 
-def _make_zone(zone_id: int, members: list[Detection], indices: tuple[int, ...], hull_buffer_m: float) -> Zone:
+def _make_zone(
+    zone_id: int, members: list[Detection], indices: tuple[int, ...], hull_buffer_m: float
+) -> Zone:
     lat = float(np.mean([d.lat for d in members]))
     lon = float(np.mean([d.lon for d in members]))
     classes = Counter(d.object_class for d in members)
-    damage = Counter(d.damage_level for d in members if d.object_class == BUILDING and d.damage_level)
+    damage = Counter(
+        d.damage_level for d in members if d.object_class == BUILDING and d.damage_level
+    )
     hull = MultiPoint([(d.lon, d.lat) for d in members]).convex_hull
     return Zone(
         zone_id=zone_id,
@@ -179,7 +183,10 @@ def build_zones(
     if not np.all(np.isfinite(coords)):
         raise ValueError("detections must have finite lat/lon (drop invalid georeferences first)")
     labels = DBSCAN(
-        eps=eps_m / EARTH_RADIUS_M, min_samples=min_samples, metric="haversine", algorithm="ball_tree"
+        eps=eps_m / EARTH_RADIUS_M,
+        min_samples=min_samples,
+        metric="haversine",
+        algorithm="ball_tree",
     ).fit_predict(coords)
     zones = []
     for label in sorted(set(labels.tolist()) - {-1}):
@@ -237,8 +244,15 @@ def load_road_graph(path: Path) -> nx.Graph:
         known = graph.get_edge_data(u, v)
         if known is not None and known["length"] <= length:
             continue
-        geometry = wkt.loads(data["geometry"]) if data.get("geometry") else LineString(
-            [(graph.nodes[u]["x"], graph.nodes[u]["y"]), (graph.nodes[v]["x"], graph.nodes[v]["y"])]
+        geometry = (
+            wkt.loads(data["geometry"])
+            if data.get("geometry")
+            else LineString(
+                [
+                    (graph.nodes[u]["x"], graph.nodes[u]["y"]),
+                    (graph.nodes[v]["x"], graph.nodes[v]["y"]),
+                ]
+            )
         )
         graph.add_edge(u, v, length=length, geometry=geometry)
     return graph
@@ -318,7 +332,10 @@ def _best_route(
     target: tuple[float, float],
     speed_kmh: float,
 ) -> tuple[str, Route] | None:
-    options = [(bid, shortest_route(graph, index, pos, target, speed_kmh=speed_kmh)) for bid, pos in bases.items()]
+    options = [
+        (bid, shortest_route(graph, index, pos, target, speed_kmh=speed_kmh))
+        for bid, pos in bases.items()
+    ]
     found = [(bid, r) for bid, r in options if r is not None]
     return min(found, key=lambda item: item[1].length_m) if found else None
 
@@ -345,6 +362,8 @@ def assess_access(
         return Accessibility(False, None, None, None, 1.0)
     base_id, route = open_best
     full_best = _best_route(full_graph, index, bases, target, speed_kmh)
-    ratio = route.length_m / full_best[1].length_m if full_best and full_best[1].length_m > 0 else 1.0
+    ratio = (
+        route.length_m / full_best[1].length_m if full_best and full_best[1].length_m > 0 else 1.0
+    )
     score = float(np.clip((ratio - 1.0) / detour_saturation, 0.0, 1.0))
     return Accessibility(True, base_id, route, ratio, score)

@@ -255,10 +255,14 @@ def pixels_to_ground(
             & (ground_range <= max_range_m)
         )
     lat, lon = _offsets_to_latlon(lat0, lon0, east, north, ok)
-    return GroundPoints(lat=lat, lon=lon, valid=ok, ground_range_m=np.where(ok, ground_range, np.nan))
+    return GroundPoints(
+        lat=lat, lon=lon, valid=ok, ground_range_m=np.where(ok, ground_range, np.nan)
+    )
 
 
-def geodesic_distance_m(lat1: ArrayLike, lon1: ArrayLike, lat2: ArrayLike, lon2: ArrayLike) -> FloatArray:
+def geodesic_distance_m(
+    lat1: ArrayLike, lon1: ArrayLike, lat2: ArrayLike, lon2: ArrayLike
+) -> FloatArray:
     """WGS84 geodesic distance in metres between point sets."""
     _, _, dist = _WGS84.inv(lon1, lat1, lon2, lat2)
     return np.asarray(dist, dtype=np.float64)
@@ -274,7 +278,10 @@ def build_track(
     roll_deg: ArrayLike,
 ) -> TelemetryTrack:
     """Validate and time-sort telemetry columns into a ``TelemetryTrack``."""
-    cols = [np.asarray(c, dtype=np.float64) for c in (t, lat, lon, alt_agl_m, yaw_deg, pitch_deg, roll_deg)]
+    cols = [
+        np.asarray(c, dtype=np.float64)
+        for c in (t, lat, lon, alt_agl_m, yaw_deg, pitch_deg, roll_deg)
+    ]
     if cols[0].ndim != 1 or cols[0].size == 0 or any(c.shape != cols[0].shape for c in cols):
         raise ValueError("telemetry columns must be non-empty 1-D arrays of equal length")
     order = np.argsort(cols[0], kind="stable")

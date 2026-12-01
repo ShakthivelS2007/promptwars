@@ -6,11 +6,10 @@ import math
 
 import numpy as np
 import pytest
-from shapely.geometry import LineString, Polygon, box
-
 from app.core import damage
 from app.core.damage import BuildingInput, DamageLevel
 from app.core.geomath import M_PER_DEG_LAT
+from shapely.geometry import LineString, Polygon, box
 
 
 def square(x0: float = 0.0, y0: float = 0.0, size: float = 1.0) -> Polygon:
@@ -89,7 +88,9 @@ def test_blocked_roads_by_hazard_polygon_and_debris_point():
         "clear": LineString([(5.0, 5.0), (6.0, 5.0)]),
         "near_debris": LineString([(10.0, 10.0), (10.0, 10.001)]),
     }
-    blocked = damage.find_blocked_roads(roads, [square(0.5, 0.0)], debris_points=[(10.00005, 10.0005)])
+    blocked = damage.find_blocked_roads(
+        roads, [square(0.5, 0.0)], debris_points=[(10.00005, 10.0005)]
+    )
     assert blocked == {"through_flood", "near_debris"}
 
 
