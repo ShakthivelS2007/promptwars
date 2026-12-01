@@ -1,0 +1,13 @@
+{
+  "job_id": "fixture-velachery-0001",
+  "status": "completed",
+  "progress_pct": 100,
+  "current_stage": "Dispatch plan ready",
+  "created_at_utc": "2026-12-01T05:40:00Z",
+  "updated_at_utc": "2026-12-01T05:42:18Z",
+  "error_message": null,
+  "detection_count": 15,
+  "zone_count": 5,
+  "assignment_count": 8,
+  "is_synthetic": true
+}

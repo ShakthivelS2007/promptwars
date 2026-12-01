@@ -1,0 +1,125 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Velachery SABA Hospital",
+        "kind": "hospital",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.229892, 12.986273]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sarswathi Hospital",
+        "kind": "hospital",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.206773, 12.965385]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Velachery K S Hospital",
+        "kind": "hospital",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.211402, 12.976391]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chennai Eye Care Hospital",
+        "kind": "hospital",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.22463, 12.978945]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Government Higher Secondary School, Velachery",
+        "kind": "shelter",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.219857, 12.987989]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "St. Marks School",
+        "kind": "shelter",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.206505, 12.986837]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "D.A.V Public School",
+        "kind": "shelter",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.222605, 12.972298]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Guru Nanak School",
+        "kind": "shelter",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.220889, 12.99067]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fire service station; Fire Force Service center",
+        "kind": "fire_station",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.227634, 12.976853]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pon Vidhyashram School",
+        "kind": "shelter",
+        "is_synthetic": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.215515, 12.966757]
+      }
+    }
+  ]
+}

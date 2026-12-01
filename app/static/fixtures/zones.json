@@ -1,0 +1,227 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2182, 12.9769],
+            [80.2186, 12.9762],
+            [80.2195, 12.9759],
+            [80.2206, 12.9763],
+            [80.221, 12.9771],
+            [80.2206, 12.9777],
+            [80.2196, 12.978],
+            [80.2187, 12.9776],
+            [80.2182, 12.9769]
+          ]
+        ]
+      },
+      "properties": {
+        "zone_id": "Z-01",
+        "centroid_lat": 12.9768,
+        "centroid_lon": 80.2198,
+        "radius_m": 152.0,
+        "detection_count": 5,
+        "dominant_damage_level": "critical",
+        "affected_classes": {
+          "person": 2,
+          "building": 2,
+          "flood": 1
+        },
+        "priority_score": 0.8275,
+        "priority_tier": "critical",
+        "priority_breakdown": {
+          "severity_score": 0.95,
+          "density_score": 0.9,
+          "vulnerability_score": 0.8,
+          "accessibility_penalty": 0.7,
+          "weighted_total": 0.8275,
+          "weights_used": {
+            "people": 0.3,
+            "severity": 0.25,
+            "vulnerable": 0.15,
+            "inaccessibility": 0.2,
+            "staleness": 0.1
+          },
+          "heuristic_note": "Hand-set weights, not tuned. Priority is driven by critical building damage and a dense person cluster, with a high accessibility penalty. Staleness contributes to the weighted total but has no separate component field."
+        },
+        "is_synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2219, 12.9794],
+            [80.223, 12.979],
+            [80.2242, 12.9797],
+            [80.2245, 12.9807],
+            [80.2238, 12.9815],
+            [80.2226, 12.9817],
+            [80.2217, 12.981],
+            [80.2216, 12.9801],
+            [80.2219, 12.9794]
+          ]
+        ]
+      },
+      "properties": {
+        "zone_id": "Z-02",
+        "centroid_lat": 12.9802,
+        "centroid_lon": 80.2231,
+        "radius_m": 168.0,
+        "detection_count": 4,
+        "dominant_damage_level": "severe",
+        "affected_classes": {
+          "person": 1,
+          "building": 2,
+          "flood": 1
+        },
+        "priority_score": 0.67,
+        "priority_tier": "high",
+        "priority_breakdown": {
+          "severity_score": 0.8,
+          "density_score": 0.7,
+          "vulnerability_score": 0.6,
+          "accessibility_penalty": 0.55,
+          "weighted_total": 0.67,
+          "weights_used": {
+            "people": 0.3,
+            "severity": 0.25,
+            "vulnerable": 0.15,
+            "inaccessibility": 0.2,
+            "staleness": 0.1
+          },
+          "heuristic_note": "Hand-set weights, not tuned. Severe building damage and flood extent dominate; a nearby hospital raises the vulnerability factor. Staleness is included in the weighted total."
+        },
+        "is_synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.2142, 12.9735]
+      },
+      "properties": {
+        "zone_id": "Z-03",
+        "centroid_lat": 12.9735,
+        "centroid_lon": 80.2142,
+        "radius_m": 121.0,
+        "detection_count": 3,
+        "dominant_damage_level": "moderate",
+        "affected_classes": {
+          "building": 2,
+          "debris": 1
+        },
+        "priority_score": 0.4125,
+        "priority_tier": "moderate",
+        "priority_breakdown": {
+          "severity_score": 0.55,
+          "density_score": 0.35,
+          "vulnerability_score": 0.2,
+          "accessibility_penalty": 0.4,
+          "weighted_total": 0.4125,
+          "weights_used": {
+            "people": 0.3,
+            "severity": 0.25,
+            "vulnerable": 0.15,
+            "inaccessibility": 0.2,
+            "staleness": 0.1
+          },
+          "heuristic_note": "Hand-set weights, not tuned. Moderate building damage with limited people detected gives a middle score; the accessibility penalty is moderate. Staleness is included in the weighted total."
+        },
+        "is_synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.2116, 12.9829]
+      },
+      "properties": {
+        "zone_id": "Z-04",
+        "centroid_lat": 12.9829,
+        "centroid_lon": 80.2116,
+        "radius_m": 88.0,
+        "detection_count": 1,
+        "dominant_damage_level": "minor",
+        "affected_classes": {
+          "vehicle": 1
+        },
+        "priority_score": 0.1835,
+        "priority_tier": "low",
+        "priority_breakdown": {
+          "severity_score": 0.2,
+          "density_score": 0.12,
+          "vulnerability_score": 0.05,
+          "accessibility_penalty": 0.15,
+          "weighted_total": 0.1835,
+          "weights_used": {
+            "people": 0.3,
+            "severity": 0.25,
+            "vulnerable": 0.15,
+            "inaccessibility": 0.2,
+            "staleness": 0.1
+          },
+          "heuristic_note": "Hand-set weights, not tuned. Minor vehicle damage and sparse detections keep the zone low even though one detection had no usable coordinates. Staleness is included in the weighted total."
+        },
+        "is_synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2067, 12.9765],
+            [80.2078, 12.9761],
+            [80.2089, 12.9766],
+            [80.2091, 12.9776],
+            [80.2084, 12.9784],
+            [80.2073, 12.9785],
+            [80.2065, 12.9779],
+            [80.2064, 12.9771],
+            [80.2067, 12.9765]
+          ]
+        ]
+      },
+      "properties": {
+        "zone_id": "Z-05",
+        "centroid_lat": 12.9772,
+        "centroid_lon": 80.2079,
+        "radius_m": 143.0,
+        "detection_count": 2,
+        "dominant_damage_level": "severe",
+        "affected_classes": {
+          "building": 1,
+          "debris": 1
+        },
+        "priority_score": 0.6225,
+        "priority_tier": "high",
+        "priority_breakdown": {
+          "severity_score": 0.75,
+          "density_score": 0.55,
+          "vulnerability_score": 0.4,
+          "accessibility_penalty": 0.75,
+          "weighted_total": 0.6225,
+          "weights_used": {
+            "people": 0.3,
+            "severity": 0.25,
+            "vulnerable": 0.15,
+            "inaccessibility": 0.2,
+            "staleness": 0.1
+          },
+          "heuristic_note": "Hand-set weights, not tuned. Severe building and debris damage plus poor road access drive the high tier. Staleness is included in the weighted total."
+        },
+        "is_synthetic": true
+      }
+    }
+  ]
+}
