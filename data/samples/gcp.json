@@ -1,0 +1,165 @@
+{
+  "synthetic": true,
+  "note": "Synthetic GCPs generated from synthetic nadir telemetry over Velachery, Chennai with ~2m simulated perturbation.",
+  "intrinsics": {
+    "fx": 457.0,
+    "fy": 457.0,
+    "cx": 320.0,
+    "cy": 240.0,
+    "k1": 0.0,
+    "k2": 0.0
+  },
+  "telemetry": [
+    {
+      "t": 0.0,
+      "lat": 12.9776,
+      "lon": 80.2177,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 1.0,
+      "lat": 12.97776,
+      "lon": 80.21786,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 2.0,
+      "lat": 12.97792,
+      "lon": 80.21802,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 3.0,
+      "lat": 12.97808,
+      "lon": 80.21818,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 4.0,
+      "lat": 12.97824,
+      "lon": 80.21834,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 5.0,
+      "lat": 12.9784,
+      "lon": 80.2185,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 6.0,
+      "lat": 12.97856,
+      "lon": 80.21866,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 7.0,
+      "lat": 12.97872,
+      "lon": 80.21882,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 8.0,
+      "lat": 12.97888,
+      "lon": 80.21898,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 9.0,
+      "lat": 12.97904,
+      "lon": 80.21914,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    },
+    {
+      "t": 10.0,
+      "lat": 12.9792,
+      "lon": 80.2193,
+      "alt_agl_m": 120.0,
+      "yaw_deg": 45.0,
+      "pitch_deg": -90.0,
+      "roll_deg": 0.0
+    }
+  ],
+  "points": [
+    {
+      "id": "gcp-1",
+      "t": 1.0,
+      "pixel": [
+        160.0,
+        120.0
+      ],
+      "true_lat": 12.9782449,
+      "true_lon": 80.2178035
+    },
+    {
+      "id": "gcp-2",
+      "t": 3.0,
+      "pixel": [
+        320.0,
+        240.0
+      ],
+      "true_lat": 12.978068,
+      "true_lon": 80.218165
+    },
+    {
+      "id": "gcp-3",
+      "t": 5.0,
+      "pixel": [
+        480.0,
+        160.0
+      ],
+      "true_lat": 12.9782807,
+      "true_lon": 80.2189227
+    },
+    {
+      "id": "gcp-4",
+      "t": 7.0,
+      "pixel": [
+        200.0,
+        360.0
+      ],
+      "true_lat": 12.978708,
+      "true_lon": 80.2183943
+    },
+    {
+      "id": "gcp-5",
+      "t": 9.0,
+      "pixel": [
+        420.0,
+        340.0
+      ],
+      "true_lat": 12.9787193,
+      "true_lon": 80.219152
+    }
+  ]
+}
