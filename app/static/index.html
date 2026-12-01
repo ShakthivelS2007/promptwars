@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISRO-Aegis | Disaster Assessment & Emergency Response</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #131c31;
+      --border: #253352;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    main {
+      max-width: 680px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+    p {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .status-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-size: 0.9rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ISRO-Aegis: Disaster Assessment &amp; Emergency Response</h1>
+    <p>
+      Stage 1 placeholder dashboard. Leaflet situational map, ingestion controls,
+      incident priority breakdown, and agentic dispatch traces will be wired here.
+    </p>
+    <div class="status-box">
+      <span class="dot"></span>
+      <span id="health-status">Checking /api/health...</span>
+    </div>
+  </main>
+  <script>
+    fetch("/api/health")
+      .then((res) => res.json())
+      .then((data) => {
+        document.getElementById("health-status").textContent =
+          `API Status: ${data.status} (${data.environment} v${data.version})`;
+      })
+      .catch(() => {
+        document.getElementById("health-status").textContent = "API Status: unreachable";
+      });
+  </script>
+</body>
+</html>
